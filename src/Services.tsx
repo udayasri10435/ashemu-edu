@@ -9,6 +9,13 @@ import type { Message } from './core'
 export function Auth({ signup = false }: { signup?: boolean }) {
   const { t, connect, account } = useApp(),
     go = useNavigate()
+  const [params] = useSearchParams()
+  const idSignup = signup && params.get('method') !== 'email'
+  const [studentId] = useState(() => {
+    if (!endpoint) return ''
+    const id = crypto.randomUUID().replaceAll('-', '').toUpperCase()
+    return 'AS-' + id.slice(0, 4) + '-' + id.slice(4, 8) + '-' + id.slice(8, 12)
+  })
   const [message, note] = useState(signup ? '' : confirmation),
     [busy, wait] = useState(false)
   const title = t(signup ? 'Register' : 'Student Login')
@@ -21,7 +28,7 @@ export function Auth({ signup = false }: { signup?: boolean }) {
       if (
         await login(
           signup ? 'register' : 'login',
-          String(data.get('email')).trim(),
+          idSignup ? studentId : String(data.get('identifier')).trim(),
           String(data.get('password')),
         )
       ) {
@@ -45,10 +52,38 @@ export function Auth({ signup = false }: { signup?: boolean }) {
           <>
             {endpoint ? (
               <>
-                <label>
-                  {t('Email')}
-                  <input type="email" maxLength={254} required name="email" autoComplete="email" />
-                </label>
+                {idSignup ? (
+                  <>
+                    <label>
+                      {t('Student ID')}
+                      <input
+                        readOnly
+                        value={studentId}
+                        autoComplete="username"
+                        name="identifier"
+                        onFocus={(e) => e.currentTarget.select()}
+                      />
+                    </label>
+                    <p className="note">
+                      Save this ID before registering. You’ll need it to sign in on another device. This
+                      account has no email or password reset.
+                    </p>
+                  </>
+                ) : (
+                  <label>
+                    {t(signup ? 'Email' : 'Student ID or email')}
+                    <input
+                      key={signup ? 'email' : 'login'}
+                      type={signup ? 'email' : 'text'}
+                      maxLength={254}
+                      required
+                      name="identifier"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                    />
+                  </label>
+                )}
                 <label>
                   {t('Password')}
                   <input
@@ -62,8 +97,7 @@ export function Auth({ signup = false }: { signup?: boolean }) {
                 </label>
                 {signup && (
                   <p className="note">
-                    Use at least 12 characters. Ask a parent or guardian for help with registration. Only
-                    an email address is required.
+                    Use at least 12 characters. Ask a parent or guardian for help with registration.
                   </p>
                 )}
                 <button className="btn" disabled={busy}>
@@ -130,6 +164,10 @@ export function About() {
   )
 }
 const faqs = [
+  [
+    'How do I use my account on another device?',
+    'Save the student ID shown at registration and on your dashboard. Open Student Login on the other device and enter the same ID and password. Keep your password private. Student ID accounts do not support email recovery.',
+  ],
   [
     'Where is my progress saved?',
     'Guest progress stays in this browser. Clear it on the dashboard before leaving a shared computer. Signing in opens a separate account and does not import guest activity.',

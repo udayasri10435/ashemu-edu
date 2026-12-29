@@ -200,6 +200,11 @@ export default function Dashboard() {
       )}
       {account && (
         <div className="buttons mb-5">
+          {account.studentId && (
+            <span className="note">
+              {t('Student ID')} · <b>{account.studentId}</b>
+            </span>
+          )}
           <span className="note" role="status">
             {sync === 'saved'
               ? 'Progress synced'

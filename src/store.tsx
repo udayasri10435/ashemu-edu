@@ -7,6 +7,7 @@ import { translator, type Lang } from './i18n'
 
 export type Account = {
   role: Role
+  studentId?: string
   tutorEnabled: boolean
   id: string
   progress: Progress | null

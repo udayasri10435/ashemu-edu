@@ -71,7 +71,9 @@ GitHub Pages serves only `dist/`. A separate Supabase Edge Function handles JSON
 
 Use a dedicated Supabase project for each environment. Run `npm ci` in the repository root to install the pinned [Supabase CLI](https://supabase.com/docs/guides/functions/deploy). Keep the production project reference and server credentials out of frontend development environments.
 
-1. Sign in with `npx supabase login` and identify the intended project with `npx supabase projects list`. Before opening registration, configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) in Supabase Auth and verify the sender. The default mail service restricts delivery to project team addresses.
+Students register at `/#/register` with a generated student ID and a password of at least 12 characters. Save both to sign in on another device. The dashboard also shows the ID. These accounts have no email recovery. Supabase stores the ID as an internal username under the reserved `students.ashemu.invalid` domain. The gateway never confirms a personal email through this flow.
+
+1. Sign in with `npx supabase login` and identify the intended project with `npx supabase projects list`. Before offering email registration at `/#/register?method=email`, configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) in Supabase Auth and verify the sender. The default mail service restricts delivery to project team addresses.
 2. Copy [supabase/.env.example](supabase/.env.example) to `supabase/.env.local` if that private file does not exist. The bundled addresses target this Pages deployment. When hosting elsewhere, set `SITE_ORIGIN` to the browser origin only and `SITE_URL` to the full HTTPS site address with its trailing slash. The gateway accepts one origin per environment.
 3. Leave the OpenAI key blank to preserve the current hosted tutor settings. New projects will use the study cards. Supabase [injects project secrets](https://supabase.com/docs/guides/functions/secrets) into the function. Never commit credentials or include them in a `VITE_` value.
 4. Substitute the dedicated project reference for `PROJECT_REF`. Run the first command and review the proposed Auth settings and [database migration](supabase/migrations/202612280001_learning.sql). The second command applies the changes to the specified project, sets the function secrets and deploys the learning gateway. It enables password sign-up, requires email confirmation, sets the minimum password length to 12 and sets the Auth site and redirect addresses to `SITE_URL`.
@@ -82,13 +84,14 @@ npm run backend:deploy -- PROJECT_REF
 ```
 
 5. After the deployment checks pass, set the printed public `VITE_API_URL` under **GitHub Actions → Variables** and run the Pages workflow on `main`. The check covers CORS, the database catalogue and anonymous access restrictions. It sends no student data to the tutor. For development, use a separate backend and copy [.env.example](.env.example) to `.env.local` in the **repository root**. Set the development gateway and optional public support address there and restart Vite. A blank gateway selects guest mode.
-6. Register, verify the email and sign in once. Find the verified user's UUID under Supabase Auth. In the project's SQL editor replace `USER_UUID` below. Confirm that one row with the intended ID is returned.
+6. For the first administrator, register at `/#/register?method=email`, verify the staff email and sign in once. Find the verified user's UUID under Supabase Auth. In the project's SQL editor replace `USER_UUID` below. Confirm that one row with the intended ID is returned.
 
 ```sql
 update public.accounts a
 set role = 'admin'
 from auth.users u
 where a.id = u.id and u.email_confirmed_at is not null
+  and u.email not like '%@students.ashemu.invalid'
   and a.id = 'USER_UUID'::uuid
 returning a.id, a.role;
 ```

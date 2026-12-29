@@ -51,6 +51,9 @@ const envelope = z.object({ action: line(30), data: z.record(z.string(), z.unkno
 const options = { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } }
 const restricted = ['overview', 'manage', 'mark', 'resolve']
 const edits = ['publish', 'remove']
+// IDs are usernames. The reserved .invalid domain cannot deliver or receive email.
+const studentDomain = '@students.ashemu.invalid'
+const studentPattern = /^AS-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/
 export function makeHandler(env: Env) {
   return async function handle(req: Request) {
     const origin = req.headers.get('Origin'),
@@ -136,18 +139,38 @@ export function makeHandler(env: Env) {
           const s = session.data.session
           return send({ token: s.access_token, refresh: s.refresh_token, expires: s.expires_at })
         }
-        const credentials = z
-          .object({
-            email: z.email().max(254),
-            password: z
-              .string()
-              .min(action === 'register' ? 12 : 1)
-              .max(128),
-          })
-          .parse(data)
+        const password = z
+          .string()
+          .min(action === 'register' ? 12 : 1)
+          .max(128)
+          .parse(data.password)
+        const byId = data.studentId !== undefined
+        let email: string
+        if (byId) {
+          check(data.email === undefined && typeof data.studentId === 'string')
+          const id = data.studentId.trim().toUpperCase()
+          check(studentPattern.test(id), 'Enter the full student ID, including the dashes.')
+          email = id.toLowerCase() + studentDomain
+        } else {
+          email = z.email().max(254).parse(data.email)
+          check(!email.toLowerCase().endsWith(studentDomain), 'Use your student ID to sign in.')
+        }
+        const credentials = { email, password }
         await limit('email:' + credentials.email.toLowerCase(), 8, 300)
+        if (byId && action === 'register') {
+          check(origin === site, 'Open registration on the study site.', 403)
+          await limit('enroll:' + ip, 6, 300)
+          // Only an internal ID can use this path. Never confirm an email supplied by a user.
+          // Roles come exclusively from the database default and staff management.
+          const created = await service.auth.admin.createUser({ email, password, email_confirm: true })
+          check(
+            !created.error && created.data.user?.id,
+            'Could not create this student ID. Reload for a new ID and use a strong password.',
+            400,
+          )
+        }
         const result =
-          action === 'register'
+          action === 'register' && !byId
             ? await auth.signUp({
                 ...credentials,
                 options: { emailRedirectTo: env('SITE_URL') || site },
@@ -156,9 +179,13 @@ export function makeHandler(env: Env) {
         if (result.error?.status === 429) throw new Problem('Too many attempts. Please try later.', 429)
         check(
           !result.error,
-          action === 'login'
-            ? 'Check your credentials and confirm your email first.'
-            : 'Unable to register. Check your email or try a stronger password.',
+          byId && action === 'register'
+            ? 'Your ID was created. Save the ID and use Student Login to sign in.'
+            : byId
+              ? 'Check your student ID and password.'
+              : action === 'login'
+                ? 'Check your credentials and confirm your email first.'
+                : 'Unable to register. Check your email or try a stronger password.',
           400,
         )
         const s = result.data.session
@@ -217,6 +244,9 @@ export function makeHandler(env: Env) {
       if (action === 'account')
         return send({
           ...account,
+          studentId: user.email?.endsWith(studentDomain)
+            ? user.email.slice(0, -studentDomain.length).toUpperCase()
+            : undefined,
           reviews: await reviews(),
           tutorEnabled: Boolean(env('OPENAI_API_KEY')?.trim() && env('OPENAI_MODEL')?.trim()),
         })

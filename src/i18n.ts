@@ -1,6 +1,8 @@
 export const langs = { en: 'English', si: 'සිංහල', ta: 'தமிழ்' }
 export type Lang = keyof typeof langs
 const words: Record<string, [string, string]> = {
+  'Student ID': ['ශිෂ්‍ය අංකය', 'மாணவர் ஐடி'],
+  'Student ID or email': ['ශිෂ්‍ය අංකය හෝ ඊමේල් ලිපිනය', 'மாணவர் ஐடி அல்லது மின்னஞ்சல்'],
   Nickname: ['අන්වර්ථ නාමය', 'புனைப்பெயர்'],
   'Exam date': ['විභාග දිනය', 'தேர்வுத் திகதி'],
   'Completed lessons': ['අවසන් කළ පාඩම්', 'முடித்த பாடங்கள்'],

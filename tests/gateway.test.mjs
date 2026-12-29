@@ -37,6 +37,7 @@ test('Gateway isolates roles and sends only validated requests to providers', as
   const user = { id: uid, email_confirmed_at: new Date().toISOString(), aud: 'authenticated' }
   const account = { id: uid, role: 'student', disabled: false, progress: null, revision: 0 }
   let quota = true,
+    enrolled,
     entry,
     modelRequest,
     blockReply = false
@@ -49,6 +50,10 @@ test('Gateway isolates roles and sends only validated requests to providers', as
     if (path === '/auth/v1/signup') {
       assert.equal(url.searchParams.get('redirect_to'), env.SITE_URL)
       return json({ id: user.id, aud: 'authenticated' })
+    }
+    if (path === '/auth/v1/admin/users') {
+      enrolled = body
+      return json({ ...user, email: body.email })
     }
     if (path === '/auth/v1/token')
       return json({
@@ -117,6 +122,25 @@ test('Gateway isolates roles and sends only validated requests to providers', as
   assert.equal((await call('account', {}, null))[0], 401)
   assert.equal((await call('account', {}, crypto.randomUUID()))[0], 401)
   assert.equal((await call('login', { email: 'bad', password: '' }, null))[0], 400)
+  const signup = { studentId: 'AS-29F3-FC3D-4D90', password: crypto.randomUUID() }
+  for (const bad of [
+    { ...signup, email: 'student@example.com' },
+    { ...signup, studentId: 'student@example.com' },
+    { ...signup, password: 'short' },
+    { email: 'as-29f3-fc3d-4d90@students.ashemu.invalid', password: signup.password },
+  ])
+    assert.equal((await call('register', bad, null))[0], 400)
+  assert.equal(enrolled, undefined)
+  assert.equal((await call('register', { ...signup, role: 'admin' }, null))[0], 200)
+  assert.deepEqual(enrolled, {
+    email: 'as-29f3-fc3d-4d90@students.ashemu.invalid',
+    password: signup.password,
+    email_confirm: true,
+  })
+  assert.equal(
+    (await call('login', { ...signup, studentId: signup.studentId.toLowerCase() }, null))[0],
+    200,
+  )
   assert.deepEqual(
     await call('register', { email: 'test@example.com', password: crypto.randomUUID() }, null),
     [200, { verify: true }],

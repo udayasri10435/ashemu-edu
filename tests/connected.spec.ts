@@ -24,7 +24,12 @@ async function fixture(page: Page, role: Role) {
     calls.push(action)
     const reply = (json: unknown, status = 200) => route.fulfill({ json, status })
     if (action === 'catalog') return reply(entries)
-    if (action === 'register') return reply({ verify: true })
+    if (action === 'register') {
+      if (!data.studentId) return reply({ verify: true })
+      expect(data.email).toBeUndefined()
+      Object.assign(account, { studentId: data.studentId })
+      return reply({ token, refresh: crypto.randomUUID(), expires: Date.now() / 1000 + 3000 })
+    }
     if (action === 'login')
       return data.password.length < 12
         ? reply({ error: 'Check credentials.' }, 400)
@@ -62,17 +67,31 @@ async function fixture(page: Page, role: Role) {
 }
 async function login(page: Page, fail = false) {
   await page.goto(url + 'login')
-  await page.getByLabel('Email', { exact: true }).fill('student@example.com')
+  await page.getByLabel('Student ID or email', { exact: true }).fill('student@example.com')
   await page.getByLabel('Password', { exact: true }).fill(fail ? 'bad' : crypto.randomUUID())
   await button(page, 'Student Login').click()
   if (fail) await expect(page.getByText('Check credentials.')).toBeVisible()
   else await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard')
 }
+test('New students can register without sharing an email address', async ({ page }) => {
+  const state = await fixture(page, 'student')
+  await page.goto(url + 'register')
+  const id = page.getByLabel('Student ID', { exact: true })
+  await expect(id).toHaveAttribute('readonly', '')
+  const assigned = await id.inputValue()
+  expect(assigned).toMatch(/^AS-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/)
+  await page.getByLabel('Password', { exact: true }).fill(crypto.randomUUID())
+  await button(page, 'Register').click()
+  await expect(page.getByText('Progress synced')).toBeVisible()
+  await expect(page.getByText(assigned, { exact: true })).toBeVisible()
+  expect(state.calls).toContain('register')
+  expect(state.errors).toEqual([])
+})
 test('Sign up, invalid login, signed session, saved progress, tutor, support and logout', async ({
   page,
 }) => {
   const state = await fixture(page, 'student')
-  await page.goto(url + 'register')
+  await page.goto(url + 'register?method=email')
   await page.getByLabel('Email', { exact: true }).fill('student@example.com')
   await page.getByLabel('Password', { exact: true }).fill(crypto.randomUUID())
   await button(page, 'Register').click()

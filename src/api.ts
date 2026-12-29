@@ -61,8 +61,9 @@ export async function api<T = unknown>(
   if (!res.ok || !value) throw Error(value?.error || 'Learning service unavailable. Please retry.')
   return value
 }
-export async function login(action: string, email: string, password: string) {
-  const result = await api<Session | { verify: true }>(action, { email, password }, true)
+export async function login(action: string, identifier: string, password: string) {
+  const identity = identifier.includes('@') ? { email: identifier } : { studentId: identifier }
+  const result = await api<Session | { verify: true }>(action, { ...identity, password }, true)
   if ('verify' in result) return false
   remember(result)
   return true
