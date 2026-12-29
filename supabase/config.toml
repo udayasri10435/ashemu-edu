@@ -1,0 +1,6 @@
+project_id = "ashemu"
+
+# Public catalogue and sign-in share the same gateway as signed requests.
+# The handler verifies tokens against Auth before every protected action.
+[functions.learning]
+verify_jwt = false

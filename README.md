@@ -1,0 +1,153 @@
+# Achieve Your Goal – Ashemu
+
+**Learn Today. Lead Tomorrow.**
+Developed by Ashemu Studio for Sri Lankan G.C.E. O/L and A/L students.
+
+## Run locally
+
+Use Node.js 26, npm and a modern browser. From the repository root run
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the address printed by Vite. No service credentials are needed for guest study. Choose **Start Learning → O/L → Mathematics → Grade 10 → Linear equations** to try a lesson, a PDF and a timed quiz. The dashboard and planner are available to guests.
+
+For a production preview run
+
+```sh
+npm run build
+npm run preview
+```
+
+Serve `dist/` over HTTP on localhost or HTTPS on a deployed host. The default build uses relative assets. To reproduce a project site locally, use the same base for both commands. For example, in PowerShell run
+
+```powershell
+$env:BASE_PATH='/ashemu/'
+npm run build
+npm run preview -- --host 127.0.0.1
+```
+
+Visit [the project preview](http://127.0.0.1:4173/ashemu/) if Vite reports port 4173. Try refreshing [a nested lesson](http://127.0.0.1:4173/ashemu/#/lesson/math-10). Hash routes keep deep links on the same static HTML file.
+
+## What students can use
+
+| Area | Guest access | With the learning service |
+| --- | --- | --- |
+| Courses and library | 12 O/L and 15 A/L subjects, 54 starter lessons, 108 printable PDFs and Ministry links | Additional publications, updates and announcements |
+| Practice | 54 five-minute quizzes and 27 twenty-minute revision papers, saved answers, auto-marking and written self-assessment | Synced attempts and requests for staff marking |
+| Dashboard | Profile, charts, recommendations, progress, badges, points and streaks on this device | Account progress and an optional board with generated aliases |
+| Planner | Daily and weekly tasks, exam countdown, session timer and calendar reminders | Saved with the account |
+| ASHEMU AI TUTOR | Prepared English study cards | English and Sinhala chat with an additional server-side AI configuration |
+| Help | FAQs, local draft download or email draft with a configured public address | Student submissions go to the administrator inbox |
+| Studio | Restricted | Editors maintain learning content. Administrators also manage access, mark written answers, view totals and resolve reports. |
+
+Guest activity stays in the current browser. Clear guest data from the dashboard on shared computers. Signing in opens a separate profile. Import downloaded reminders into a calendar to receive alerts. Points use the best score per exam in retained history. Each timed study session counts up to 60 minutes.
+
+The interface language switcher persists English, Sinhala or Tamil. Navigation, primary student controls and introductory copy use the dictionary in [src/i18n.ts](src/i18n.ts). Some explanatory text, staff tools, subject names and most revision materials remain in English. Subject and resource language are independent of the interface language.
+
+## Content and review
+
+The built-in activities are independent, introductory revision material. Each subject has one topic per grade. The A/L catalogue covers Science, Commerce, Arts and Technology. Grades are study suggestions. Have Sri Lankan subject teachers check each topic, grade assignment, answer and translation against the [current NIE syllabuses](https://www.nie.lk/selesyll) before using them in a course. The starter set covers only part of each syllabus and carries no government approval or certification.
+
+- O/L reference points include the Ministry's [Grade 10 Mathematics](https://e-thaksalawa.moe.gov.lk/lcms/course/view.php?id=842&lang=en) and [Science](https://e-thaksalawa.moe.gov.lk/lcms/course/view.php?id=844&lang=en) resources.
+- A/L references include NIE materials for [Physics](https://www.nie.lk/pdffiles/tg/AL_Syl%20Physics.pdf), [Economics](https://nie.lk/pdffiles/tg/eALSyl%20Econ.pdf), [Media Studies](https://nie.lk/pdffiles/tg/eALSyl%20Media.pdf) and [Science for Technology](https://www.nie.lk/pdffiles/tg/SFTGr12%2613SyllabusEng.pdf).
+- [src/library.ts](src/library.ts) links to 36 third-party papers at the Ministry's [e-thaksalawa archive](https://e-thaksalawa.moe.gov.lk/lcms/course/view.php?id=872&lang=en). Files that include answers can also appear under marking schemes. Original Ministry PDFs remain on their host. Thirty links returned PDFs during automated checks. Verify the remaining six A/L files on the target network before launch. These are Physics 2024 in English and Sinhala, Chemistry 2020, Accounting 2020, Sinhala 2024 and History 2019. Use the source link if a browser blocks an embedded preview. Additional resources are available from the Department of Examinations [paper library](https://www.doenets.lk/pastpapers) and [evaluation reports](https://www.doenets.lk/evaluationreports).
+- Edit the original content in [src/courses.ts](src/courses.ts) and [src/practice.ts](src/practice.ts). Run `npm run handouts` to regenerate 54 notes, 27 model papers and 27 marking guides in `public/study/`. Check text and glyphs, then commit the updated PDFs. Use Chrome with Sinhala and Tamil fonts installed. The generator uses Playwright Chromium when `CI=true`.
+- Only publish files you have permission to distribute. Record the source and retain permission evidence. The [artwork notes](docs/artwork.md) describe the original illustrations.
+
+Practice exams ship their questions and answer keys to the browser. Timing uses the device clock and continues while a draft is closed. Use these exams for revision only. Short answers match normalized alternatives separated by `|`. Structured and essay responses receive up to three marks each. A student can request staff review after saving written work. An administrator marks it in Studio. Reload the account to see returned feedback.
+
+## Architecture
+
+React, TypeScript, Tailwind CSS, Lucide and Framer Motion run in a Vite static build. [src/main.tsx](src/main.tsx) defines routes. [src/store.tsx](src/store.tsx) manages progress, queued saves and content overrides. [src/core.ts](src/core.ts) shares scoring and progress logic with the backend. Local artwork and fonts are bundled. The production content security policy is generated in [vite.config.ts](vite.config.ts).
+
+GitHub Pages serves only `dist/`. A separate Supabase Edge Function handles JSON requests for Auth, PostgreSQL, Storage and optional OpenAI access. Browsers receive only the endpoint URL, optional public support address and their own session tokens. There is no need to set a Supabase key in Vite.
+
+## Connect Supabase
+
+Use a dedicated Supabase project. Keep test and production projects separate. Run the [Supabase CLI](https://supabase.com/docs/guides/functions/deploy) from the repository root so that the function can import shared course and scoring files.
+
+1. Enable email and password sign-in, require email confirmation, configure email delivery and set Auth's site URL and allowed redirect URL to the full frontend address, including any project path and trailing slash. Set a minimum password length of at least 12 characters.
+2. Copy [supabase/.env.example](supabase/.env.example) to `supabase/.env.local`. Set `SITE_ORIGIN` to the browser origin only, for example `https://owner.github.io`. Set `SITE_URL` to the full address, for example `https://owner.github.io/repository/`. For a dedicated development backend use the actual local origin and URL printed by Vite. The gateway accepts one frontend origin per environment.
+3. Omit the optional AI variables until ready to enable chat. The function uses [Supabase's injected secrets](https://supabase.com/docs/guides/functions/secrets) including `SUPABASE_URL`, the default publishable and secret keys, or the legacy anon and service role keys. Never commit credentials or include them in a `VITE_` value.
+4. Replace `PROJECT_REF` with the project reference. Review the [migration](supabase/migrations/202612280001_learning.sql) and confirm the linked project before applying it.
+
+```sh
+npx supabase login
+npx supabase link --project-ref PROJECT_REF
+npx supabase db push
+npx supabase secrets set --env-file supabase/.env.local
+npx supabase functions deploy learning
+```
+
+5. Copy [.env.example](.env.example) to `.env.local` in the **repository root** for development. Set `VITE_API_URL=https://PROJECT_REF.supabase.co/functions/v1/learning` and optionally `VITE_CONTACT_EMAIL` to a real public support address. Restart Vite or rebuild. Blank API URL enables guest mode.
+6. Register, verify the email and sign in once. Find the verified user's UUID under Supabase Auth. In the project's SQL editor replace `USER_UUID` below. Confirm that one row with the intended ID is returned.
+
+```sql
+update public.accounts a
+set role = 'admin'
+from auth.users u
+where a.id = u.id and u.email_confirmed_at is not null
+  and a.id = 'USER_UUID'::uuid
+returning a.id, a.role;
+```
+
+7. Sign in again and open **Studio** in the footer. Use the account list to assign additional editors or administrators and suspend accounts. The browser cannot promote its own user. New accounts default to student. Editors can publish subjects, lessons, exams, papers and announcements. Changes to built-in records override their defaults. Removing an override restores the bundled version. Review publications immediately in a separate guest window.
+
+Reapply migrations and redeploy the function when changing shared schemas, course data or gateway code. GitHub Actions only deploys the frontend.
+
+## Enable live tutoring
+
+Review the [OpenAI guidance for serving minors](https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance) and [data controls](https://developers.openai.com/api/docs/guides/your-data) before enabling AI. Establish a process for student consent, supervision, incident response and requests to remove data. Do not process personal information for children under 13 or the applicable digital consent age without the required zero data retention configuration. The application does not verify age. Leave remote tutoring disabled if the deployment cannot meet those requirements.
+
+Set `OPENAI_API_KEY` and `OPENAI_MODEL` only in the backend secret file. Choose a model available to your project that supports the [Responses API](https://developers.openai.com/api/docs/quickstart) and the options in [tutor.ts](supabase/functions/learning/tutor.ts). Apply the secrets command again and set spending limits and alerts. Verify access to `omni-moderation-latest`.
+
+The gateway requires a verified active account. It sends the grade, subject, selected lesson context and up to eight recent messages, along with a hashed safety identifier. It checks common contact details, moderates input and output and requests `store: false`. This setting alone does not guarantee zero retention. Filters can miss sensitive details and generated answers can be wrong. Remind students to keep personal information out of questions, check answers with a teacher and report concerns via Help. Each user is limited to six tutor requests per minute and 35 per 24-hour window.
+
+## Privacy and operations
+
+- [supabase/config.toml](supabase/config.toml) sets `verify_jwt = false` for the mixed public and authenticated gateway. Public requests cover sign-up, login, refresh, catalogue and published files. [handler.ts](supabase/functions/learning/handler.ts) calls Auth to validate bearer tokens on protected requests and checks the account's role and suspension status. CORS restricts browser origins. Row level security and revoked grants prevent direct client table access. Keep service credentials confined to the function.
+- Use a dedicated frontend origin for student accounts. Pages projects on the same origin share browser storage. Access and refresh tokens use session storage. Sign out on shared devices. Avoid logging request bodies, credentials, signed links or chat. Review the proxy's trusted forwarded IP header before relying on network rate limits. Quotas use hashed keys and database transactions.
+- Accounts store a display name, study preferences, tasks, session records, drafts, the latest 60 attempts and up to 40 chat messages. The leaderboard defaults to private. Review submissions are stored separately. Clear chat to remove history from current progress. Resolving a support report deletes its database row. Deleting the Auth user cascades to account, support and review rows. Define backup retention and deletion procedures before enrolling students.
+- The private `ashemu-papers` bucket allows PDFs up to 4 MiB. Only authorized staff can upload. Published documents are public to readers through signed links that expire after ten minutes. The validator checks size, PDF structure and selected active content markers. Scan and inspect every file before publishing. Treat signed links as shareable and never publish student records.
+- Use a monitored support address, a clear student privacy notice and a response process for safeguarding concerns. Restrict staff access, review account roles regularly, configure backups and test restoration. Keep project credentials out of screenshots, test fixtures, repository variables and public bundles.
+
+## Deploy on GitHub Pages
+
+1. Create a GitHub repository with `main` as its default branch. Enable Actions. Under **Settings → Pages → Build and deployment → Source**, choose **GitHub Actions**. See [GitHub's publishing settings](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+2. For connected mode, set the public `VITE_API_URL` and optional `VITE_CONTACT_EMAIL` under **Settings → Secrets and variables → Actions → Variables**. Leaving both blank publishes guest mode. Do not add provider secrets.
+3. For an existing local commit with no remote, replace the owner and repository placeholders and push.
+
+```sh
+git remote add origin https://github.com/OWNER/REPOSITORY.git
+git push -u origin main
+```
+
+4. [The workflow](.github/workflows/pages.yml) runs on pushes to `main` and supports manual runs. It installs locked dependencies, type-checks the Edge Function, runs automated tests, reads the Pages base path, builds and uploads only `dist/`. The deployment job uses the `github-pages` environment. Re-run the workflow on `main` after editing variables or enabling Pages.
+5. Open the deployed URL from the workflow. Check HTTPS, refresh a lesson route, open a PDF and verify navigation on a phone. Update the backend origin and Auth redirects if the hostname or project path changes.
+
+## Verification
+
+```sh
+npm run check:edge
+npm test
+npm run test:e2e
+npm run build
+npm audit
+```
+
+Local browser tests use installed Chrome and ports 4198 and 4199. CI installs Chromium with `npx playwright install --with-deps chromium`. The tests use a production build under `/ashemu/` and a second frontend with intercepted gateway requests. Node tests exercise the real gateway with provider fixtures, SQL in PGlite with stand-in Auth and Storage tables, assessment integrity and PDF parsing. They use no live student data or API credits.
+
+Before a public launch, run these checks in a staging project.
+
+- Verify confirmation emails, sign-in, refresh, sign-out and suspension. Check two accounts for isolation and test a conflicting update from two tabs.
+- Publish and remove an original PDF as an editor. Test preview, download and expiration. Check that a student cannot publish and an editor cannot manage users.
+- Submit a written answer, request marking, grade as an administrator and confirm feedback after student reload. Check a support report end to end.
+- Test English and Sinhala tutoring with ordinary school questions, unavailable provider handling, clearing history and report delivery. Check the opt-in leaderboard with test accounts.
+- Check Ministry links, mobile widths, keyboard focus, Sinhala and Tamil glyphs, production subpath routing and the deployed site using real devices. Remove test accounts and publications after testing.
+
+If a connected site opens in guest mode, check the build variables and rebuild. If the catalogue falls back to built-in content, check the deployed function, origin, database migration and injected keys. A save conflict requires reloading the latest account state. Keep a copy of unsaved written work before reloading.
+
+© 2026 Ashemu Studio. All Rights Reserved.

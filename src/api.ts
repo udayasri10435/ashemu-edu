@@ -1,0 +1,49 @@
+export const endpoint = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
+type Session = { token: string; refresh: string; expires: number }
+let session: Session | null = null
+try {
+  const stored = JSON.parse(sessionStorage.getItem('ashemu-session') || 'null')
+  if (endpoint && stored?.token && stored.refresh && Number.isFinite(stored.expires)) session = stored
+} catch {
+  /* Invalid or unavailable browser storage starts in guest mode. */
+}
+export const signedIn = () => !!session
+export function remember(s: Session | null) {
+  session = s
+  if (s) sessionStorage.setItem('ashemu-session', JSON.stringify(s))
+  else sessionStorage.removeItem('ashemu-session')
+}
+let refreshing: Promise<void> | undefined
+export async function api<T = unknown>(
+  action: string,
+  data: unknown = {},
+  anonymous = false,
+): Promise<T> {
+  if (!endpoint) throw Error('Connect the Supabase learning service to use this feature.')
+  if (session && !anonymous && session.expires < Date.now() / 1000 + 60) {
+    refreshing ??= api<Session>('refresh', { refresh: session.refresh }, true)
+      .then(remember)
+      .finally(() => {
+        refreshing = undefined
+      })
+    await refreshing
+  }
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(!anonymous && session ? { Authorization: 'Bearer ' + session.token } : {}),
+    },
+    body: JSON.stringify({ action, data }),
+    signal: AbortSignal.timeout(action === 'tutor' ? 55000 : 25000),
+  })
+  const value = await res.json().catch(() => null)
+  if (!res.ok || !value) throw Error(value?.error || 'Learning service unavailable. Please retry.')
+  return value
+}
+export async function login(action: string, email: string, password: string) {
+  const result = await api<Session | { verify: true }>(action, { email, password }, true)
+  if ('verify' in result) return false
+  remember(result)
+  return true
+}
