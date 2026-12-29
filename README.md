@@ -3,6 +3,8 @@
 **Learn Today. Lead Tomorrow.**
 Developed by Ashemu Studio for Sri Lankan G.C.E. O/L and A/L students.
 
+[Open Ashemu on GitHub Pages](https://udayasri10435.github.io/ashemu-edu/) · [Deployment status](https://github.com/udayasri10435/ashemu-edu/actions/workflows/pages.yml)
+
 ## Run locally
 
 Use Node.js 26, npm and a modern browser. From the repository root run
@@ -24,12 +26,12 @@ npm run preview
 Serve `dist/` over HTTP on localhost or HTTPS on a deployed host. The default build uses relative assets. To reproduce a project site locally, use the same base for both commands. For example, in PowerShell run
 
 ```powershell
-$env:BASE_PATH='/ashemu/'
+$env:BASE_PATH='/ashemu-edu/'
 npm run build
 npm run preview -- --host 127.0.0.1
 ```
 
-Visit [the project preview](http://127.0.0.1:4173/ashemu/) if Vite reports port 4173. Try refreshing [a nested lesson](http://127.0.0.1:4173/ashemu/#/lesson/math-10). Hash routes keep deep links on the same static HTML file.
+Visit [the project preview](http://127.0.0.1:4173/ashemu-edu/) if Vite reports port 4173. Try refreshing [a nested lesson](http://127.0.0.1:4173/ashemu-edu/#/lesson/math-10). Hash routes keep deep links on the same static HTML file.
 
 ## What students can use
 
@@ -138,7 +140,7 @@ npm run build
 npm audit
 ```
 
-Local browser tests use installed Chrome and ports 4198 and 4199. CI installs Chromium with `npx playwright install --with-deps chromium`. The tests use a production build under `/ashemu/` and a second frontend with intercepted gateway requests. Node tests exercise the real gateway with provider fixtures, SQL in PGlite with stand-in Auth and Storage tables, assessment integrity and PDF parsing. They use no live student data or API credits.
+Local browser tests use installed Chrome and ports 4198 and 4199. CI installs Chromium with `npx playwright install --with-deps chromium`. The tests use a production build under `/ashemu-edu/` and a second frontend with intercepted gateway requests. Node tests exercise the real gateway with provider fixtures, SQL in PGlite with stand-in Auth and Storage tables, assessment integrity and PDF parsing. They use no live student data or API credits.
 
 Before a public launch, run these checks in a staging project.
 
