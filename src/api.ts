@@ -1,4 +1,24 @@
 export const endpoint = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
+
+// Confirmation links can return hash parameters in any order. Discard provider
+// tokens before HashRouter reads the URL and always require a fresh sign-in.
+function readConfirmation() {
+  if (!location.hash || location.hash.startsWith('#/')) return ''
+  const params = new URLSearchParams(location.hash.slice(1))
+  const failed = params.has('error') || params.has('error_code') || params.has('error_description')
+  if (
+    !failed &&
+    !params.has('access_token') &&
+    !params.has('refresh_token') &&
+    !params.has('token_type')
+  )
+    return ''
+  history.replaceState(null, '', location.pathname + '#/login')
+  return failed
+    ? 'This link is invalid or expired. If you already confirmed your email, sign in below.'
+    : 'Sign in with your email and password to continue.'
+}
+export const confirmation = readConfirmation()
 type Session = { token: string; refresh: string; expires: number }
 let session: Session | null = null
 try {

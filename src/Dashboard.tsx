@@ -107,7 +107,7 @@ export function Preferences({ close }: { close: () => void }) {
   )
 }
 export default function Dashboard() {
-  const { p, subject, subjects, lessons, t, lang, account, logout, flush, tell } = useApp()
+  const { p, subject, subjects, lessons, t, lang, account, logout, flush, tell, sync } = useApp()
   const [editing, edit] = useState(false),
     [board, rank] = useState<{ alias: string; points: number }[]>([]),
     [clear, ask] = useState(false)
@@ -200,6 +200,13 @@ export default function Dashboard() {
       )}
       {account && (
         <div className="buttons mb-5">
+          <span className="note" role="status">
+            {sync === 'saved'
+              ? 'Progress synced'
+              : sync === 'saving'
+                ? 'Saving to cloud…'
+                : 'Unsaved changes'}
+          </span>
           {account.role !== 'student' && (
             <Link className="link" to="/admin">
               Open Studio

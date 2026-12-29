@@ -34,6 +34,12 @@ jobs:
       - run: npm run test:e2e
       - id: pages
         uses: actions/configure-pages@v6
+      - name: Check the connected backend before publishing
+        if: vars.VITE_API_URL != ''
+        run: npm run backend:verify
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
       - name: Build for the Pages URL
         run: npm run build
         env:

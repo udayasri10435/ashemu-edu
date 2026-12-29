@@ -21,10 +21,19 @@ function guest() {
     return initial()
   }
 }
+function progressOf(a: Account) {
+  const progress = a.progress || initial()
+  progress.results = progress.results.map((r) => {
+    const review = a.reviews.find((x) => x.id === r.id)
+    return review ? { ...r, manual: review.manual, feedback: review.feedback } : r
+  })
+  return progress
+}
 function useData() {
   const [p, set] = useState<Progress>(guest),
     [account, setAccount] = useState<Account>(),
     [loading, setLoading] = useState(signedIn),
+    [sync, setSync] = useState<'saved' | 'saving' | 'failed'>('saved'),
     [error, warn] = useState(''),
     [toast, tell] = useState('')
   const [entries, catalog] = useState<Entry[]>([]),
@@ -33,29 +42,31 @@ function useData() {
     revision = useRef(0),
     saved = useRef(p),
     queue = useRef(Promise.resolve()),
-    generation = useRef(0)
+    generation = useRef(0),
+    leaving = useRef(false)
   const renderGeneration = generation.current
   function update(change: Partial<Progress> | ((prev: Progress) => Progress)) {
-    if (renderGeneration !== generation.current) return
+    if (leaving.current || renderGeneration !== generation.current) return
+    if (account) setSync('saving')
     set((prev) => (typeof change === 'function' ? change(prev) : { ...prev, ...change }))
   }
   async function reload() {
     if (endpoint) catalog(await api<Entry[]>('catalog', {}, true))
   }
+  function applyAccount(a: Account) {
+    const progress = progressOf(a)
+    saved.current = progress
+    revision.current = a.revision
+    setAccount(a)
+    set(progress)
+    setSync('saved')
+  }
   async function connect() {
     setLoading(true)
     try {
       const a = await api<Account>('account')
-      const progress = a.progress || initial()
-      progress.results = progress.results.map((r) => {
-        const review = a.reviews.find((x) => x.id === r.id)
-        return review ? { ...r, manual: review.manual, feedback: review.feedback } : r
-      })
-      saved.current = progress
-      revision.current = a.revision
       generation.current++
-      setAccount(a)
-      set(progress)
+      applyAccount(a)
       warn('')
     } catch (e) {
       remember(null)
@@ -66,9 +77,19 @@ function useData() {
     }
   }
   async function logout() {
+    if (leaving.current) return
+    leaving.current = true
     await flush()
-    await api('logout').catch(() => {})
+    if (
+      saved.current !== latest.current &&
+      !confirm('Your latest changes are not in the cloud. Sign out and discard those changes?')
+    ) {
+      leaving.current = false
+      return
+    }
     generation.current++
+    setLoading(true)
+    await api('logout').catch(() => {})
     remember(null)
     warn('')
     tell('')
@@ -76,6 +97,9 @@ function useData() {
     const g = guest()
     saved.current = g
     set(g)
+    setSync('saved')
+    setLoading(false)
+    leaving.current = false
   }
   const latest = useRef(p)
   latest.current = p
@@ -96,10 +120,14 @@ function useData() {
           revision.current = result.revision
         }
         saved.current = snapshot
+        if (latest.current === snapshot) setSync('saved')
         warn('')
       })
       .catch((e) => {
-        if (version === generation.current) warn('Changes could not be saved. ' + e.message)
+        if (version === generation.current) {
+          setSync('failed')
+          warn('Changes could not be saved. ' + e.message)
+        }
       })
     return queue.current
   }
@@ -111,6 +139,46 @@ function useData() {
     document.documentElement.lang = lang
     localStorage.setItem('locale', lang)
   }, [lang])
+  useEffect(() => {
+    if (!account) return
+    const accountId = account.id
+    let active = true,
+      checking = false
+    async function syncOnReturn() {
+      if (document.hidden || leaving.current || checking) return
+      if (saved.current !== latest.current) {
+        await flush()
+        return
+      }
+      const snapshot = latest.current
+      checking = true
+      try {
+        const remote = await api<Account>('account')
+        if (
+          !active ||
+          leaving.current ||
+          latest.current !== snapshot ||
+          remote.id !== accountId ||
+          remote.revision <= revision.current
+        )
+          return
+        applyAccount(remote)
+        tell('Loaded your latest progress from the cloud.')
+      } catch {
+        if (active && !leaving.current)
+          tell('Could not check for newer progress. Try again when online.')
+      } finally {
+        checking = false
+      }
+    }
+    window.addEventListener('online', syncOnReturn)
+    document.addEventListener('visibilitychange', syncOnReturn)
+    return () => {
+      active = false
+      window.removeEventListener('online', syncOnReturn)
+      document.removeEventListener('visibilitychange', syncOnReturn)
+    }
+  }, [account])
   useEffect(() => {
     if (toast) {
       const timer = setTimeout(() => tell(''), 3700)
@@ -154,6 +222,7 @@ function useData() {
     p,
     update,
     account,
+    sync,
     loading,
     connect,
     logout,

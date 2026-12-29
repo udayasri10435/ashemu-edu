@@ -16,6 +16,7 @@ async function fixture(page: Page, role: Role) {
   const entries: Entry[] = [],
     calls: string[] = [],
     errors: string[] = []
+  const network = { failSaves: false }
   page.on('pageerror', (e) => errors.push(e.message))
   await page.route('**/test-gateway', async (route) => {
     const req = route.request(),
@@ -33,6 +34,7 @@ async function fixture(page: Page, role: Role) {
     if (action === 'account') return reply(account)
     if (action === 'board') return reply([])
     if (action === 'save') {
+      if (network.failSaves) return reply({ error: 'Connection interrupted.' }, 503)
       if (data.revision !== account.revision) return reply({ error: 'Stale revision.' }, 409)
       account.progress = data.progress
       return reply({ revision: ++account.revision })
@@ -56,7 +58,7 @@ async function fixture(page: Page, role: Role) {
     errors.push(action)
     return reply({ error: 'Unexpected request' }, 400)
   })
-  return { account, calls, entries, errors }
+  return { account, calls, entries, errors, network }
 }
 async function login(page: Page, fail = false) {
   await page.goto(url + 'login')
@@ -98,6 +100,48 @@ test('Sign up, invalid login, signed session, saved progress, tutor, support and
   await page.locator('footer').getByText('Sign out').click()
   await expect(page.getByRole('link', { name: 'Register', exact: true })).toBeVisible()
   expect(await page.evaluate(() => sessionStorage.getItem('ashemu-session'))).toBeNull()
+  expect(state.errors).toEqual([])
+})
+test('Confirmation links discard tokens and explain expired links', async ({ page }) => {
+  const state = await fixture(page, 'student')
+  const base = url.split('#')[0]
+  await page.goto(base + '#expires_in=3600&access_token=unused&refresh_token=unused&type=signup')
+  await expect(page).toHaveURL(url + 'login')
+  await expect(page.getByText(/Sign in with your email/)).toBeVisible()
+  expect(await page.evaluate(() => sessionStorage.getItem('ashemu-session'))).toBeNull()
+  await page.goto('about:blank')
+  await page.goto(base + '#error_code=otp_expired&error_description=untrusted')
+  await expect(page).toHaveURL(url + 'login')
+  await expect(page.getByText(/invalid or expired/)).toBeVisible()
+  expect(state.calls).not.toContain('account')
+})
+test('Failed saves survive cancelled sign-out, retry on reconnect and sync newer work', async ({
+  page,
+}) => {
+  const state = await fixture(page, 'student')
+  await login(page)
+  await expect(page.getByText('Progress synced')).toBeVisible()
+  state.network.failSaves = true
+  await page.goto(url + 'lesson/math-10')
+  await button(page, 'Mark complete').click()
+  await expect(button(page, 'Retry save')).toBeVisible()
+  page.once('dialog', async (dialog) => {
+    expect(dialog.message()).toContain('discard')
+    await dialog.dismiss()
+  })
+  await page.locator('footer').getByText('Sign out').click()
+  await expect.poll(() => state.calls.filter((x) => x === 'save').length).toBeGreaterThanOrEqual(2)
+  await expect(page.getByText('Completed', { exact: true })).toBeVisible()
+  expect(state.calls).not.toContain('logout')
+  state.network.failSaves = false
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await expect.poll(() => state.account.revision).toBe(1)
+  await expect(button(page, 'Retry save')).toHaveCount(0)
+  state.account.progress!.done = {}
+  state.account.revision++
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(button(page, 'Mark complete')).toBeVisible()
+  await expect(page.getByText(/Loaded your latest progress/)).toBeVisible()
   expect(state.errors).toEqual([])
 })
 test('Without an AI provider, student cards still work and written work can be reviewed', async ({

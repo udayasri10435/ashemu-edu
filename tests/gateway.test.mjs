@@ -2,6 +2,24 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { makeHandler } from '../supabase/functions/learning/handler.ts'
 import { initial } from '../src/core.ts'
+import { verifyBackend } from '../scripts/verify-backend.mjs'
+import { settings } from '../scripts/backend.mjs'
+
+test('Production settings keep provider secrets private and reject mismatched origins', () => {
+  const local = 'SITE_URL=https://school.example/learn/\nSITE_ORIGIN=https://school.example\n'
+  const ready = local + 'OPENAI_API_KEY=sk-' + crypto.randomUUID() + '\nOPENAI_MODEL=test-only'
+  assert.equal(settings(local).tutor, false)
+  assert.deepEqual(settings(ready), {
+    site: 'https://school.example/learn/',
+    origin: 'https://school.example',
+    tutor: true,
+  })
+  assert.throws(() => settings(local.replace('/learn/', '/learn')))
+  assert.throws(() => settings(local.replace('https://school.example/', 'https://other.example/')))
+  assert.equal(settings(local + 'OPENAI_MODEL=test-only').tutor, false)
+  assert.throws(() => settings(local + 'OPENAI_API_KEY=sk-' + crypto.randomUUID()))
+  assert.throws(() => settings(local + 'SUPABASE_ACCESS_TOKEN=forbidden'))
+})
 
 // The real handler and SDK send HTTP requests to an isolated in-process fixture.
 // All session values are disposable. No provider account is required.
@@ -11,6 +29,7 @@ test('Gateway isolates roles and sends only validated requests to providers', as
     token = crypto.randomUUID()
   const env = {
     SITE_ORIGIN: site,
+    SITE_URL: site + '/learn/',
     SUPABASE_URL: 'https://db.example',
     SUPABASE_SERVICE_ROLE_KEY: crypto.randomUUID(),
     SUPABASE_ANON_KEY: crypto.randomUUID(),
@@ -27,6 +46,10 @@ test('Gateway isolates roles and sends only validated requests to providers', as
       url = new URL(req.url)
     const path = url.pathname,
       body = req.body ? await req.json() : {}
+    if (path === '/auth/v1/signup') {
+      assert.equal(url.searchParams.get('redirect_to'), env.SITE_URL)
+      return json({ id: user.id, aud: 'authenticated' })
+    }
     if (path === '/auth/v1/token')
       return json({
         access_token: token,
@@ -69,6 +92,10 @@ test('Gateway isolates roles and sends only validated requests to providers', as
     throw Error('Unexpected endpoint ' + path)
   })
   const handler = makeHandler((k) => env[k])
+  const endpoint = 'https://db.example/functions/v1/learning'
+  const gateway = (url, init) => handler(new Request(url, init))
+  await verifyBackend(endpoint, site, gateway)
+  await assert.rejects(verifyBackend(endpoint, 'https://other.example', gateway))
   async function call(action, data = {}, jwt = token, origin = site) {
     const response = await handler(
       new Request('https://db.example/functions/v1/learning', {
@@ -90,6 +117,10 @@ test('Gateway isolates roles and sends only validated requests to providers', as
   assert.equal((await call('account', {}, null))[0], 401)
   assert.equal((await call('account', {}, crypto.randomUUID()))[0], 401)
   assert.equal((await call('login', { email: 'bad', password: '' }, null))[0], 400)
+  assert.deepEqual(
+    await call('register', { email: 'test@example.com', password: crypto.randomUUID() }, null),
+    [200, { verify: true }],
+  )
   const [status, session] = await call(
     'login',
     { email: 'test@example.com', password: crypto.randomUUID() },
@@ -97,6 +128,7 @@ test('Gateway isolates roles and sends only validated requests to providers', as
   )
   assert.equal(status, 200)
   assert.equal(session.token, token)
+  assert.equal((await call('refresh', { refresh: session.refresh }, null))[1].token, token)
   const [code, profile] = await call('account')
   assert.equal(code, 200)
   assert.equal(profile.role, 'student')

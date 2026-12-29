@@ -3,13 +3,13 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Copy, Send, Sparkles, Trash2 } from 'lucide-react'
 import { Choice, Page, SubjectChoice } from './ui'
 import { useApp } from './store'
-import { api, endpoint, login } from './api'
+import { api, confirmation, endpoint, login } from './api'
 import type { Message } from './core'
 
 export function Auth({ signup = false }: { signup?: boolean }) {
   const { t, connect, account } = useApp(),
     go = useNavigate()
-  const [message, note] = useState(''),
+  const [message, note] = useState(signup ? '' : confirmation),
     [busy, wait] = useState(false)
   const title = t(signup ? 'Register' : 'Student Login')
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -360,7 +360,7 @@ export function Tutor() {
           </p>
         ) : (
           <p className="notice">
-            Your last eight messages and lesson notes go to the AI provider. Leave out personal
+            OpenAI receives your last eight messages, grade, subject and lesson notes. Leave out personal
             information. AI can make mistakes. Check answers with a teacher.{' '}
             <Link to="/contact?report=1" className="link">
               Report a problem

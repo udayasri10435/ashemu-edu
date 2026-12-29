@@ -1,5 +1,15 @@
 project_id = "ashemu"
 
+[auth]
+site_url = "env(SITE_URL)"
+additional_redirect_urls = ["env(SITE_URL)"]
+enable_signup = true
+minimum_password_length = 12
+
+[auth.email]
+enabled = true
+enable_confirmations = true
+
 # Public catalogue and sign-in share the same gateway as signed requests.
 # The handler verifies tokens against Auth before every protected action.
 [functions.learning]

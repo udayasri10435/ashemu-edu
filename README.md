@@ -69,22 +69,19 @@ GitHub Pages serves only `dist/`. A separate Supabase Edge Function handles JSON
 
 ## Connect Supabase
 
-Use a dedicated Supabase project. Keep test and production projects separate. Run the [Supabase CLI](https://supabase.com/docs/guides/functions/deploy) from the repository root so that the function can import shared course and scoring files.
+Use a dedicated Supabase project for each environment. Run `npm ci` in the repository root to install the pinned [Supabase CLI](https://supabase.com/docs/guides/functions/deploy). Keep the production project reference and server credentials out of frontend development environments.
 
-1. Enable email and password sign-in, require email confirmation, configure email delivery and set Auth's site URL and allowed redirect URL to the full frontend address, including any project path and trailing slash. Set a minimum password length of at least 12 characters.
-2. Copy [supabase/.env.example](supabase/.env.example) to `supabase/.env.local`. Set `SITE_ORIGIN` to the browser origin only, for example `https://owner.github.io`. Set `SITE_URL` to the full address, for example `https://owner.github.io/repository/`. For a dedicated development backend use the actual local origin and URL printed by Vite. The gateway accepts one frontend origin per environment.
-3. Omit the optional AI variables until ready to enable chat. The function uses [Supabase's injected secrets](https://supabase.com/docs/guides/functions/secrets) including `SUPABASE_URL`, the default publishable and secret keys, or the legacy anon and service role keys. Never commit credentials or include them in a `VITE_` value.
-4. Replace `PROJECT_REF` with the project reference. Review the [migration](supabase/migrations/202612280001_learning.sql) and confirm the linked project before applying it.
+1. Sign in with `npx supabase login` and identify the intended project with `npx supabase projects list`. Before opening registration, configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) in Supabase Auth and verify the sender. The default mail service restricts delivery to project team addresses.
+2. Copy [supabase/.env.example](supabase/.env.example) to `supabase/.env.local` if that private file does not exist. The bundled addresses target this Pages deployment. When hosting elsewhere, set `SITE_ORIGIN` to the browser origin only and `SITE_URL` to the full HTTPS site address with its trailing slash. The gateway accepts one origin per environment.
+3. Leave the OpenAI key blank to preserve the current hosted tutor settings. New projects will use the study cards. Supabase [injects project secrets](https://supabase.com/docs/guides/functions/secrets) into the function. Never commit credentials or include them in a `VITE_` value.
+4. Substitute the dedicated project reference for `PROJECT_REF`. Run the first command and review the proposed Auth settings and [database migration](supabase/migrations/202612280001_learning.sql). The second command applies the changes to the specified project, sets the function secrets and deploys the learning gateway. It enables password sign-up, requires email confirmation, sets the minimum password length to 12 and sets the Auth site and redirect addresses to `SITE_URL`.
 
 ```sh
-npx supabase login
-npx supabase link --project-ref PROJECT_REF
-npx supabase db push
-npx supabase secrets set --env-file supabase/.env.local
-npx supabase functions deploy learning
+npm run backend:plan -- PROJECT_REF
+npm run backend:deploy -- PROJECT_REF
 ```
 
-5. Copy [.env.example](.env.example) to `.env.local` in the **repository root** for development. Set `VITE_API_URL=https://PROJECT_REF.supabase.co/functions/v1/learning` and optionally `VITE_CONTACT_EMAIL` to a real public support address. Restart Vite or rebuild. Blank API URL enables guest mode.
+5. After the deployment checks pass, set the printed public `VITE_API_URL` under **GitHub Actions → Variables** and run the Pages workflow on `main`. The check covers CORS, the database catalogue and anonymous access restrictions. It sends no student data to the tutor. For development, use a separate backend and copy [.env.example](.env.example) to `.env.local` in the **repository root**. Set the development gateway and optional public support address there and restart Vite. A blank gateway selects guest mode.
 6. Register, verify the email and sign in once. Find the verified user's UUID under Supabase Auth. In the project's SQL editor replace `USER_UUID` below. Confirm that one row with the intended ID is returned.
 
 ```sql
@@ -104,7 +101,7 @@ Reapply migrations and redeploy the function when changing shared schemas, cours
 
 Review the [OpenAI guidance for serving minors](https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance) and [data controls](https://developers.openai.com/api/docs/guides/your-data) before enabling AI. Establish a process for student consent, supervision, incident response and requests to remove data. Do not process personal information for children under 13 or the applicable digital consent age without the required zero data retention configuration. The application does not verify age. Leave remote tutoring disabled if the deployment cannot meet those requirements.
 
-Set `OPENAI_API_KEY` and `OPENAI_MODEL` only in the backend secret file. Choose a model available to your project that supports the [Responses API](https://developers.openai.com/api/docs/quickstart) and the options in [tutor.ts](supabase/functions/learning/tutor.ts). Apply the secrets command again and set spending limits and alerts. Verify access to `omni-moderation-latest`.
+Set `OPENAI_API_KEY` and `OPENAI_MODEL` only in the backend secret file. The example selects [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini). Check that the project has API billing, spending alerts and access to the selected [Responses API](https://developers.openai.com/api/docs/quickstart) model and `omni-moderation-latest`. Run `npm run backend:deploy -- PROJECT_REF` again. To disable chat, remove the two OpenAI secrets from Supabase and reload the student session. Removing a local key alone leaves the hosted configuration unchanged.
 
 The gateway requires a verified active account. It sends the grade, subject, selected lesson context and up to eight recent messages, along with a hashed safety identifier. It checks common contact details, moderates input and output and requests `store: false`. This setting alone does not guarantee zero retention. Filters can miss sensitive details and generated answers can be wrong. Remind students to keep personal information out of questions, check answers with a teacher and report concerns via Help. Each user is limited to six tutor requests per minute and 35 per 24-hour window.
 
@@ -150,6 +147,8 @@ Before a public launch, run these checks in a staging project.
 - Test English and Sinhala tutoring with ordinary school questions, unavailable provider handling, clearing history and report delivery. Check the opt-in leaderboard with test accounts.
 - Check Ministry links, mobile widths, keyboard focus, Sinhala and Tamil glyphs, production subpath routing and the deployed site using real devices. Remove test accounts and publications after testing.
 
-If a connected site opens in guest mode, check the build variables and rebuild. If the catalogue falls back to built-in content, check the deployed function, origin, database migration and injected keys. A save conflict requires reloading the latest account state. Keep a copy of unsaved written work before reloading.
+If a connected site opens in guest mode, check the build variables and rebuild. To repeat the public gateway checks, set the shell variables `SITE_URL` and `VITE_API_URL` to their public addresses and run `npm run backend:verify`. If the catalogue falls back to built-in content, check the deployed function, origin, database migration and injected keys.
+
+Signed-in tabs check for newer progress on return or reconnection. Unsaved work stays in the open tab and retries on reconnection. The dashboard shows the save status. If another device changed the same account, keep a copy of unsaved written answers before reloading the newer version. Sign-out warns before discarding unsaved work.
 
 © 2026 Ashemu Studio. All Rights Reserved.

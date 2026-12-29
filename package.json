@@ -7,6 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "backend:plan": "node scripts/backend.mjs plan",
+    "backend:deploy": "node scripts/backend.mjs deploy",
+    "backend:verify": "node scripts/verify-backend.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:e2e": "playwright test",
     "check:edge": "node node_modules/deno/bin.cjs check --config supabase/functions/learning/deno.json --node-modules-dir=manual supabase/functions/learning/index.ts",
@@ -37,6 +40,7 @@
     "deno": "^2.9.10",
     "pdf-lib": "^1.17.1",
     "prettier": "^3.10.3",
+    "supabase": "3.8.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"

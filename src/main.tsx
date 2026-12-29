@@ -194,7 +194,7 @@ function Footer() {
   )
 }
 function App() {
-  const { toast, loading, error, warn, flush, account } = useApp(),
+  const { toast, loading, error, warn, flush, account, sync } = useApp(),
     loc = useLocation()
   const wait = (
     <p className="wrap page" role="status">
@@ -207,15 +207,15 @@ function App() {
       {error && (
         <div role="alert" className="notice">
           {error}{' '}
-          <button
-            className="link"
-            onClick={() => {
-              warn('')
-              void flush()
-            }}
-          >
-            Dismiss
-          </button>
+          {sync === 'failed' ? (
+            <button className="link" onClick={() => void flush()}>
+              Retry save
+            </button>
+          ) : (
+            <button className="link" onClick={() => warn('')}>
+              Dismiss
+            </button>
+          )}
         </div>
       )}
       {toast && (
@@ -304,9 +304,6 @@ class Boundary extends Component<{ children: ReactNode }> {
     )
   }
 }
-// Confirmation opens the site after Auth verifies the email. Require an explicit login.
-if (/^#(access_token|error|token_type)=/.test(location.hash))
-  history.replaceState(null, '', location.pathname + '#/login')
 createRoot(document.getElementById('root')!).render(
   <Boundary>
     <HashRouter>
