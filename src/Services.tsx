@@ -5,6 +5,7 @@ import { Choice, Page, SubjectChoice } from './ui'
 import { useApp } from './store'
 import { api, confirmation, endpoint, login } from './api'
 import type { Message } from './core'
+import { units } from './ol/index'
 
 export function Auth({ signup = false }: { signup?: boolean }) {
   const { t, connect, account } = useApp(),
@@ -290,13 +291,26 @@ export function Contact({ help = false }: { help?: boolean }) {
 export function Tutor() {
   const { p, lessons, exams, subjects, t, lang, update, account, tell } = useApp()
   const live = account?.tutorEnabled === true
-  const [grade, change] = useState(String(p.profile.grade)),
-    [sub, set] = useState(p.profile.subjects[0] || (+grade < 12 ? 'math' : 'combined')),
-    [language, speak] = useState(lang === 'si' ? 'Sinhala' : 'English'),
+  const [params] = useSearchParams()
+  const initial = lessons.find((l) => l.id === params.get('lesson'))
+  const [grade, change] = useState(String(initial?.grade ?? p.profile.grade)),
+    [sub, set] = useState(
+      initial?.subject || p.profile.subjects[0] || (+grade < 12 ? 'math' : 'combined'),
+    ),
+    [topic, select] = useState(initial?.id || ''),
+    [language, speak] = useState(lang === 'si' || params.get('lang') === 'si' ? 'Sinhala' : 'English'),
     [input, write] = useState(''),
     [busy, wait] = useState(false)
   const filtered = subjects.filter((s) => (s.level === 'O/L') === +grade < 12),
-    lesson = lessons.find((l) => l.subject === sub && l.grade === +grade)
+    topics = lessons.filter((l) => l.subject === sub && l.grade === +grade),
+    lesson = topics.find((l) => l.id === topic) || topics[0],
+    unit = lesson && lesson.kind !== 'lesson' && units[lesson.id],
+    useSinhala = unit && language === 'Sinhala',
+    notes = useSinhala
+      ? [unit.titleSi, ...unit.pairs.map((pair) => pair[1].replace(/[\[\]]/g, ''))]
+      : lesson
+        ? [lesson.title, lesson.note, lesson.diagram, lesson.example]
+        : []
   const suggestions = [
     'Explain this lesson step by step',
     'Create a practice quiz',
@@ -318,19 +332,29 @@ export function Tutor() {
           subject: filtered.find((s) => s.id === sub)?.name,
           language,
           chat: chat.slice(-8),
-          context: lesson ? [lesson.title, lesson.note, lesson.example].join('\n') : '',
+          context: notes.join('\n'),
         })
         content = result.text
       } else if (lesson) {
         const q = exams.find((e) => e.id === lesson.id)?.questions[0]
         content =
-          prompt === suggestions[3]
-            ? '5 min · Recall what you know about ' +
-              lesson.title +
-              '\n10 min · Read the worked example.\n10 min · Solve the topic quiz.\n5 min · Correct any errors, then take a break.'
-            : prompt === suggestions[1] && q
-              ? q.prompt + '\n' + q.options?.join(' / ') + '\n\nAnswer · ' + q.answer + '\n' + q.why
-              : lesson.title + '\n\n' + lesson.note + '\n\n' + lesson.diagram + '\n\n' + lesson.example
+          useSinhala && prompt === suggestions[3]
+            ? 'මිනිත්තු 5 · ' +
+              unit.titleSi +
+              ' ගැන මතක කරුණු ලියන්න.\nමිනිත්තු 10 · පාඩම හා උදාහරණය කියවන්න.\nමිනිත්තු 10 · ප්‍රශ්නවලට පිළිතුරු සපයන්න.\nමිනිත්තු 5 · වැරදි නිවැරදි කරන්න.'
+            : prompt === suggestions[3]
+              ? '5 min · Recall what you know about ' +
+                lesson.title +
+                '\n10 min · Read the worked example.\n10 min · Solve the topic quiz.\n5 min · Correct any errors, then take a break.'
+              : prompt === suggestions[1] && q
+                ? q.prompt +
+                  '\n' +
+                  (q.options?.join(' / ') || '') +
+                  (useSinhala ? '\n\nපිළිතුර · ' : '\n\nAnswer · ') +
+                  q.answer +
+                  '\n' +
+                  q.why
+                : notes.join('\n\n')
       }
       update({ chat: [...chat, { role: 'assistant', content }] })
       write('')
@@ -359,7 +383,18 @@ export function Tutor() {
           ])}
         />
         <SubjectChoice items={filtered} value={sub} set={set} />
-        {live && (
+        {topics.length > 1 && (
+          <Choice
+            label="Lesson"
+            value={lesson.id}
+            set={select}
+            options={topics.map((l) => [
+              l.id,
+              language === 'Sinhala' && units[l.id] ? units[l.id].titleSi : l.title,
+            ])}
+          />
+        )}
+        {(live || unit) && (
           <Choice
             label="Answer language"
             value={language}
@@ -381,7 +416,7 @@ export function Tutor() {
       <div className="panel stack">
         {!account ? (
           <p className="notice">
-            Guest mode uses prepared English study cards. Live AI chat in Sinhala and English requires{' '}
+            Guest mode uses prepared study cards. Live AI chat in Sinhala and English requires{' '}
             {endpoint ? (
               <Link className="link" to="/login">
                 student login
@@ -393,8 +428,8 @@ export function Tutor() {
           </p>
         ) : !live ? (
           <p className="notice">
-            Live tutoring needs a server-side AI key and model. You can use the prepared English study
-            cards while your administrator sets up the tutor.
+            Live tutoring needs a server-side AI key and model. You can use the prepared study cards
+            while your administrator sets up the tutor.
           </p>
         ) : (
           <p className="notice">
@@ -432,7 +467,7 @@ export function Tutor() {
         {busy && <p role="status">Working through your question…</p>}
         <h3>
           <Sparkles />
-          {lesson?.title || 'Select a topic'}
+          {notes[0] || 'Select a topic'}
         </h3>
         <div className="buttons">
           {(live ? suggestions : suggestions.slice(1)).map((a) => (

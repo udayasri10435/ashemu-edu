@@ -5,6 +5,10 @@ import { PDFDocument } from 'pdf-lib'
 import { initial, manual, score, learning, day, shift } from '../src/core.ts'
 import { papers } from '../src/library.ts'
 import { subjects, lessons, exams } from '../src/courses.ts'
+import { olLessons, olExams, units } from '../src/ol/index.ts'
+import { geometry } from '../src/ol/geometry.ts'
+import { sciencePractice } from '../src/ol/sciencePractice.ts'
+import { historyPractice } from '../src/ol/historyPractice.ts'
 import {
   publication,
   readPDF,
@@ -33,7 +37,7 @@ test('All subject, grade, quiz and revision routes have real material', () => {
     assert.equal(new Set(items.map((i) => i.id)).size, items.length)
   for (const s of subjects) {
     assert.deepEqual(
-      lessons.filter((x) => x.subject === s.id).map((l) => l.grade),
+      [...new Set(lessons.filter((x) => x.subject === s.id).map((l) => l.grade))],
       s.level === 'O/L' ? [10, 11] : [12, 13],
     )
     for (const type of ['Study notes', 'Model paper', 'Marking scheme', 'Past paper'])
@@ -54,12 +58,56 @@ test('All subject, grade, quiz and revision routes have real material', () => {
     assert.equal(score(r).percent, 0)
   }
 })
-test('Local study library contains 108 readable PDFs with at least one page', async () => {
+test('Bilingual O/L chapters, answer keys, grade reviews and Ministry links align', () => {
+  assert.equal(geometry.flatMap((section) => section.rules).length, 42)
+  for (const [subject, counts] of Object.entries({
+    science: [20, 15],
+    history: [10, 8],
+    math: [32, 25],
+  })) {
+    counts.forEach((count, i) => {
+      const grade = 10 + i
+      const chapters = olLessons.filter((l) => l.grade === grade && l.subject === subject)
+      assert.equal(chapters.length, count)
+      assert.equal(olExams.find((e) => e.id === subject + '-review-' + grade).questions.length, count)
+      chapters.forEach((l, j) => {
+        const u = units[l.id]
+        if (subject !== 'math') {
+          const exercise = (subject === 'science' ? sciencePractice : historyPractice)[
+            l.id.slice(subject.length + 1)
+          ]
+          assert.equal(exercise.length, 4)
+          exercise.forEach((line, i) => assert.match(line, i % 2 ? /[\u0d80-\u0dff]/ : /[a-z]/i))
+        }
+        assert.equal(u.number, j + 1)
+        assert.match(u.titleSi, /[\u0d80-\u0dff]/)
+        for (const url of [u.enUrl, u.siUrl])
+          assert.match(
+            url,
+            /^https:\/\/e-thaksalawa\.moe\.gov\.lk\/lcms\/course\/(view|section)\.php\?id=\d+(&lang=en)?$/,
+          )
+        assert.equal(papers.find((x) => x.id === l.id).language, 'English & Sinhala')
+        const quiz = exams.find((e) => e.id === l.id)
+        u.pairs.forEach(([en, si], n) => {
+          assert.match(si, /[\u0d80-\u0dff]/)
+          assert.match(en, /[a-z]/i)
+          const q = quiz.questions[n]
+          assert.equal(q.prompt.split('_____').length, 3)
+          assert.doesNotMatch(q.prompt + q.why, /\[|\]|undefined/)
+          for (const s of [en, si]) assert(q.answer.includes(s.match(/\[(.+?)\]/)[1]))
+        })
+      })
+    })
+  }
+})
+test('Local study library has readable notes per lesson and two papers per subject', async () => {
   const local = papers.filter((x) => !x.file.startsWith('https:'))
-  assert.equal(local.length, 108)
+  assert.equal(local.length, lessons.length + 2 * subjects.length)
   for (const item of local) {
     const bytes = await readFile('public/study/' + item.file)
-    assert((await PDFDocument.load(bytes)).getPageCount() > 0)
+    const pages = (await PDFDocument.load(bytes)).getPageCount()
+    assert(pages > 0)
+    if (units[item.id]) assert.equal(pages, 1, item.file)
   }
 })
 test('Upload validation rejects incomplete, active and oversized files', async () => {

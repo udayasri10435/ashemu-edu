@@ -744,6 +744,7 @@ input:is([type='checkbox'], [type='radio']) {
   border-radius: 9px;
 }
 .chip:hover,
+.chip[aria-pressed='true'],
 .number.selected {
   background: #155df6;
   color: white;
@@ -768,6 +769,71 @@ input:is([type='checkbox'], [type='radio']) {
   padding: clamp(23px, 4vw, 56px);
   gap: 25px;
   line-height: 1.8;
+}
+.unit-list {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.unit-list a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+}
+.unit-list a + a,
+.unit-text,
+.lesson-nav {
+  border-top: 1px solid var(--line);
+}
+.unit-list a:hover,
+.unit-list a:focus-visible {
+  background: #f1f7ff;
+  outline-offset: -3px;
+}
+.unit-list h3 {
+  font-size: 16px;
+}
+.unit-list [lang='si'] {
+  font-size: 14px;
+  color: var(--muted);
+}
+.unit-number {
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  color: #174ba5;
+  background: #edf5ff;
+  font-weight: 650;
+  font-size: 14px;
+}
+.unit-text,
+.lesson-nav {
+  padding-top: 20px;
+  overflow-wrap: anywhere;
+}
+.lesson-nav,
+.article .between {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.unit-text.both {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 18px 32px;
+}
+.unit-text h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.unit-text mark {
+  background: #e4f4ff;
+  color: #104ca5;
+  font-weight: 650;
+  border-radius: 4px;
 }
 .article figure,
 .article figure div {

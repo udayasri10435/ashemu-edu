@@ -1,4 +1,5 @@
 import { practice } from './practice.ts'
+import { olLessons, olExams } from './ol/index.ts'
 import type { Subject, Lesson, Exam, Question } from './core.ts'
 
 // Ashemu Studio revision activities. These are independent study prompts, not exam-board answers.
@@ -70,7 +71,7 @@ course(
   'math',
   'Mathematics',
   '',
-  'Use algebra and number patterns to solve everyday problems.',
+  'ගණිතය · 57 units in English and Sinhala covering number, algebra, geometry, measurement and data.',
   [
     'Linear equations',
     'An equation is a balance. Apply the same operation to both sides. Undo addition before division when the unknown has been multiplied and then increased.',
@@ -96,7 +97,7 @@ course(
   'science',
   'Science',
   '',
-  'Connect evidence from living systems and physical processes to scientific models.',
+  'විද්‍යාව · 35 units in English and Sinhala covering biology, chemistry, physics and the environment.',
   [
     'Motion in a straight line',
     'Average speed equals total distance divided by elapsed time. Speed has magnitude only. Velocity also has a direction.',
@@ -200,7 +201,7 @@ course(
   'history',
   'History',
   '',
-  'Interpret historical evidence and explain change in Sri Lanka.',
+  'ඉතිහාසය · 18 units in English and Sinhala covering Sri Lankan history and world events.',
   [
     'Sources of history',
     'Primary sources come from the period being studied. Later interpretations are secondary sources. Ask who made each source and why.',
@@ -769,3 +770,5 @@ course(
     'foreign key|foreign',
   ],
 )
+lessons.push(...olLessons)
+exams.push(...olExams)

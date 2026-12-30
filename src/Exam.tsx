@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Clock3, CheckCircle2 } from 'lucide-react'
 import { useApp } from './store'
 import { api } from './api'
+import { units, subjectSi } from './ol/index'
 import { Page, Query, SubjectChoice, Choice, Modal, Empty, SubjectIcon } from './ui'
 import { dateText, score, seconds, manual, maxMarks, id as uuid, type Result, type Draft } from './core'
 
@@ -18,7 +19,10 @@ export function ExamList() {
       (e) =>
         (!sub || e.subject === sub) &&
         (!level || subject(e.subject).level === level) &&
-        (e.title + ' ' + subject(e.subject).name).toLowerCase().includes(query.trim().toLowerCase()),
+        [e.title, units[e.id]?.titleSi, subject(e.subject).name, subjectSi[e.subject]]
+          .join(' ')
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
     )
     .sort((a, b) => Number(!!p.drafts[b.id]) - Number(!!p.drafts[a.id]))
   return (
@@ -53,6 +57,7 @@ export function ExamList() {
               {subject(e.subject).level} · {subject(e.subject).name}
             </small>
             <h3>{e.title}</h3>
+            {units[e.id] && <span lang="si">{units[e.id].titleSi}</span>}
             <p>
               {e.questions.length} questions · {e.minutes} min
             </p>
@@ -191,7 +196,7 @@ export function TakeExam() {
         <small>
           {q.type} · {maxMarks(q)} {manual(q) ? 'marks' : 'mark'} · {answered}/{answers.length} answered
         </small>
-        <h2>
+        <h2 className="whitespace-pre-line">
           {index + 1}. {q.prompt}
         </h2>
         {q.options ? (
@@ -346,7 +351,7 @@ export function Review() {
         {r.exam.questions.map((q, i) => (
           <div key={i} className="panel stack">
             <div className="between">
-              <h3>
+              <h3 className="whitespace-pre-line">
                 {i + 1}. {q.prompt}
               </h3>
               <b className="shrink-0">
@@ -359,7 +364,7 @@ export function Review() {
             <p className="answer">
               <CheckCircle2 size={18} /> {q.answer.replaceAll('|', ' / ')}
             </p>
-            <p>{q.why}</p>
+            <p className="whitespace-pre-line">{q.why}</p>
             {manual(q) && !account && r.answers[i].trim() && (
               <label>
                 Self-assessment{' '}

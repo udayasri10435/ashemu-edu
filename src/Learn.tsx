@@ -6,6 +6,8 @@ import { Shortcuts } from './Home'
 import { Page, SubjectCard, Choice, RowLink, Query, Empty, Modal, SubjectChoice, asset } from './ui'
 import { bySubject, type Paper } from './core'
 import { api } from './api'
+import { units, subjectSi } from './ol/index'
+import { Contents, Geometry, Reading, LessonNav } from './OLStudy'
 export function Catalogue({ mode }: { mode: string }) {
   const { t, subjects, lessons } = useApp()
   const [level, setLevel] = useState(mode === 'ol' ? 'O/L' : mode === 'al' ? 'A/L' : ''),
@@ -17,7 +19,15 @@ export function Catalogue({ mode }: { mode: string }) {
       (!level || s.level === level) &&
       (!stream || s.stream === stream) &&
       (!grade || bySubject(lessons, s.id).some((l) => l.grade === +grade)) &&
-      [s.name, s.level, s.stream, ...bySubject(lessons, s.id).map((x) => x.title)]
+      [
+        s.name,
+        subjectSi[s.id],
+        s.level,
+        s.stream,
+        ...bySubject(lessons, s.id)
+          .filter((l) => !grade || l.grade === +grade)
+          .flatMap((x) => [x.title, units[x.id]?.titleSi]),
+      ]
         .join(' ')
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -145,33 +155,37 @@ export function Subject() {
       }
     >
       <div className="twocol">
-        <div>
-          <div className="between mb-5">
-            <h2>{t('Lessons')}</h2>
-            <Choice
-              label="Grade"
-              all="All grades"
-              value={grade}
-              set={change}
-              options={[...new Set(items.map((l) => l.grade))].map((n) => [
-                String(n),
-                t('Grade') + ' ' + n,
-              ])}
-            />
-          </div>
-          <div className="stack">
-            {list.map((l) => (
-              <RowLink
-                icon={p.done[l.id] ? <CheckCircle2 /> : <BookOpen />}
-                key={l.id}
-                to={'/lesson/' + l.id}
-                title={l.title}
-                sub={t('Grade') + ' ' + l.grade}
+        {subjectSi[id] ? (
+          <Contents key={id} items={items} grade={grade} change={change} />
+        ) : (
+          <div>
+            <div className="between mb-5">
+              <h2>{t('Lessons')}</h2>
+              <Choice
+                label="Grade"
+                all="All grades"
+                value={grade}
+                set={change}
+                options={[...new Set(items.map((l) => l.grade))].map((n) => [
+                  String(n),
+                  t('Grade') + ' ' + n,
+                ])}
               />
-            ))}
-            {!list.length && <Empty />}
+            </div>
+            <div className="stack">
+              {list.map((l) => (
+                <RowLink
+                  icon={p.done[l.id] ? <CheckCircle2 /> : <BookOpen />}
+                  key={l.id}
+                  to={'/lesson/' + l.id}
+                  title={l.title}
+                  sub={t('Grade') + ' ' + l.grade}
+                />
+              ))}
+              {!list.length && <Empty />}
+            </div>
           </div>
-        </div>
+        )}
         <div className="stack">
           <h2>{t('Study Resources')}</h2>
           <RowLink title={t('Past Papers')} to={'/papers?subject=' + id} icon={<FileText />} />
@@ -190,6 +204,7 @@ export function Subject() {
                 sub={x.minutes + ' min · ' + x.questions.length + ' questions'}
               />
             ))}
+          {id === 'math' && <Geometry />}
         </div>
       </div>
     </Page>
@@ -201,29 +216,37 @@ export function Lesson() {
   const l = lessons.find((l) => l.id === id)
   if (!l) return <Empty />
   const quiz = exams.find((e) => e.id === l.id)
+  const unit = l.kind === 'lesson' ? undefined : units[l.id]
   return (
     <Page
       title={l.title}
       lead={
-        <Link className="link" to={'/subject/' + l.subject}>
+        <Link className="link" to={'/subject/' + l.subject + (unit ? '?grade=' + l.grade : '')}>
           {subject(l.subject).name} · {t('Grade')} {l.grade}
+          {unit && ' · Unit ' + unit.number}
         </Link>
       }
     >
       <article className="panel article">
-        <p>{l.note}</p>
-        <figure>
-          {l.diagram.split(' → ').map((x, i) => (
-            <div key={i}>
-              {i > 0 && <ArrowRight />}
-              <strong>{x}</strong>
-            </div>
-          ))}
-        </figure>
-        <h2>{t('Worked example')}</h2>
-        <p>{l.example}</p>
-        {quiz?.questions[1] && (
-          <details>
+        {unit ? (
+          <Reading unit={unit} lesson={l} />
+        ) : (
+          <>
+            <p>{l.note}</p>
+            <figure>
+              {l.diagram.split(' → ').map((x, i) => (
+                <div key={i}>
+                  {i > 0 && <ArrowRight />}
+                  <strong>{x}</strong>
+                </div>
+              ))}
+            </figure>
+            <h2>{t('Worked example')}</h2>
+            <p>{l.example}</p>
+          </>
+        )}
+        {(!unit || l.subject === 'math') && quiz?.questions[1] && (
+          <details key={l.id} className="whitespace-pre-line">
             <summary>Practise · {quiz.questions[1]?.prompt}</summary>
             <p>
               {quiz.questions[1]?.answer.replaceAll('|', ' / ')} — {quiz.questions[1]?.why}
@@ -261,6 +284,7 @@ export function Lesson() {
             {t('Study Resources')}
           </Link>
         </div>
+        {unit && <LessonNav lesson={l} />}
       </article>
     </Page>
   )
@@ -283,7 +307,7 @@ export function Library({ all = false }: { all?: boolean }) {
         (!level || subject(x.subject).level === level) &&
         (!sub || x.subject === sub) &&
         (!year || x.year === year) &&
-        (!language || x.language === language) &&
+        (!language || x.language.split(' & ').includes(language)) &&
         (!type || x.type === type) &&
         [subject(x.subject).name, x.year, x.title, x.type, x.language]
           .join(' ')

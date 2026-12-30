@@ -1,5 +1,6 @@
 import { subjects, lessons } from './courses.ts'
 import type { Paper } from './core.ts'
+import { units } from './ol/index.ts'
 const external = [
   ['math', '2024', 'English', '68016', '1/eol_mat_pp_p12_ans_2024.pdf'],
   ['math', '2019', 'Sinhala', '5364', '1/SM_Math_I%2CII%20pp_2019.PDF'],
@@ -83,11 +84,11 @@ for (const s of subjects) {
       id: l.id,
       subject,
       year,
-      language,
+      language: units[l.id] ? 'English & Sinhala' : language,
       source,
       type: 'Study notes',
       file: l.pdf!,
-      title: l.title,
+      title: units[l.id] ? 'Grade ' + l.grade + ' · ' + l.title + ' · ' + units[l.id].titleSi : l.title,
     })
   papers.push(
     {
