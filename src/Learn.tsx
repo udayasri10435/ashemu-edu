@@ -245,7 +245,7 @@ export function Lesson() {
             <p>{l.example}</p>
           </>
         )}
-        {(!unit || l.subject === 'math') && quiz?.questions[1] && (
+        {!unit && quiz?.questions[1] && (
           <details key={l.id} className="whitespace-pre-line">
             <summary>Practise · {quiz.questions[1]?.prompt}</summary>
             <p>

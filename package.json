@@ -14,6 +14,7 @@
     "test:e2e": "playwright test",
     "check:edge": "node node_modules/deno/bin.cjs check --config supabase/functions/learning/deno.json --node-modules-dir=manual supabase/functions/learning/index.ts",
     "handouts": "node --experimental-strip-types scripts/handouts.mjs",
+    "workbooks": "node --experimental-strip-types scripts/workbooks.mjs",
     "format": "prettier --write src scripts tests supabase/functions/learning playwright.config.ts vite.config.ts index.html tsconfig.json package.json"
   },
   "dependencies": {

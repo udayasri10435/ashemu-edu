@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { labels, units, subjectSi } from '../src/ol/index.ts'
-const font = readFileSync(
+export const font = readFileSync(
   'node_modules/@fontsource-variable/noto-sans-sinhala/files/noto-sans-sinhala-sinhala-wght-normal.woff2',
 ).toString('base64')
-const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+export const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const format = (s) => escape(s).replace(/\[([^\]]+)\]/, '<b>$1</b>')
 export async function olHandout(page, subject, lesson, exam) {
   const u = units[lesson.id]

@@ -20,6 +20,7 @@ export type Unit = {
   siUrl: string
 }
 export const units: Record<string, Unit> = Object.create(null)
+export const workbook = (subject: string, grade: number) => subject + '-workbook-' + grade + '.pdf'
 export const olLessons: Lesson[] = []
 export const olExams: Exam[] = []
 export const labels: Pair[] = [
@@ -28,9 +29,9 @@ export const labels: Pair[] = [
   ['Application', 'යෙදීම'],
 ]
 const term = /\[([^\]]+)\]/
-const plain = (s: string) => s.replace(term, '$1')
-const keyword = (s: string) => s.match(term)![1]
-const blank = (s: string) => s.replace(term, '_____')
+export const plain = (s: string) => s.replace(term, '$1')
+export const keyword = (s: string) => s.match(term)![1]
+export const blank = (s: string) => s.replace(term, '_____')
 const range = (start: number, end: number) =>
   Array.from({ length: end - start + 1 }, (_, i) => start + i)
 const root = 'https://e-thaksalawa.moe.gov.lk/lcms/course/'

@@ -1,9 +1,7 @@
-import { sciencePractice } from './ol/sciencePractice'
-import { historyPractice } from './ol/historyPractice'
+import { writtenTask } from './ol/practice'
 
 export default function Written({ id, mode }: { id: string; mode: string }) {
-  const [subject, slug] = id.split('-')
-  const task = (subject === 'history' ? historyPractice : sciencePractice)[slug]
+  const task = writtenTask(id)
   if (!task) return null
   const show = (offset: number) => (
     <div className="grid gap-3">
@@ -21,6 +19,14 @@ export default function Written({ id, mode }: { id: string; mode: string }) {
             : 'Try it yourself · ඔබම උත්සාහ කරන්න'}
       </h3>
       {show(0)}
+      <label className="grid gap-1">
+        <small>
+          {mode !== 'si' && 'Try your answer here. This draft clears when you leave.'}
+          {mode === 'both' && ' '}
+          {mode !== 'en' && <span lang="si">පිළිතුර ලියා බලන්න. පිටුවෙන් ඉවත් වූ විට එය මැකේ.</span>}
+        </small>
+        <textarea rows={3} maxLength={2400} className="w-full" autoComplete="off" />
+      </label>
       <details className="pb-0">
         <summary>
           {mode === 'en'

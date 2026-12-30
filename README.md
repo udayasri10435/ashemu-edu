@@ -37,11 +37,11 @@ Visit [the project preview](http://127.0.0.1:4173/ashemu-edu/) if Vite reports p
 
 | Area | Guest access | With the learning service |
 | --- | --- | --- |
-| Courses and library | 12 O/L and 15 A/L subjects, 164 lessons including 110 English–Sinhala O/L units, 218 printable PDFs and Ministry links | Additional publications, updates and announcements |
+| Courses and library | 12 O/L and 15 A/L subjects, 164 lessons including 110 English–Sinhala O/L units, 224 printable PDFs and Ministry links | Additional publications, updates and announcements |
 | Practice | 164 five-minute quizzes, 6 bilingual grade reviews and 27 twenty-minute revision papers, saved answers, auto-marking and written self-assessment | Synced attempts and requests for staff marking |
 | Dashboard | Profile, charts, recommendations, progress, badges, points and streaks on this device | Account progress and an optional board with generated aliases |
 | Planner | Daily and weekly tasks, exam countdown, session timer and calendar reminders | Saved with the account |
-| ASHEMU AI TUTOR | Prepared English study cards | English and Sinhala chat with an additional server-side AI configuration |
+| ASHEMU AI TUTOR | Prepared study help, including English and Sinhala for the 110 bilingual O/L units | English and Sinhala chat with an additional server-side AI configuration |
 | Help | FAQs, local draft download or email draft with a configured public address | Student submissions go to the administrator inbox |
 | Studio | Restricted | Editors maintain learning content. Administrators also manage access, mark written answers, view totals and resolve reports. |
 
@@ -51,13 +51,16 @@ The interface language switcher persists English, Sinhala or Tamil. Navigation, 
 
 ## Content and review
 
-The built-in activities are independent, introductory revision material. Each subject has one topic per grade. The A/L catalogue covers Science, Commerce, Arts and Technology. Grades are study suggestions. Have Sri Lankan subject teachers check each topic, grade assignment, answer and translation against the [current NIE syllabuses](https://www.nie.lk/selesyll) before using them in a course. The starter set covers only part of each syllabus and carries no government approval or certification.
+The 110 bilingual O/L units in Mathematics, Science and History have 440 revision cards. Each lesson includes three recall prompts and one written question with a worked or sample answer. Choose **Review cards** on the subject page for a grade's written questions, or **Practise missed questions** after a quiz or grade review. Practice drafts and repeat selections are temporary. Only submitted quizzes and exams count towards marks.
+
+The built-in activities are independent revision material. Outside the three bilingual O/L courses, each subject has one introductory topic per grade. The A/L catalogue covers Science, Commerce, Arts and Technology. Grades are study suggestions. Have Sri Lankan subject teachers check each topic, grade assignment, answer and translation against the [current NIE syllabuses](https://www.nie.lk/selesyll) before using them in a course. These materials supplement the textbooks and carry no government approval or certification.
 
 - O/L reference points include the Ministry's [Grade 10 Mathematics](https://e-thaksalawa.moe.gov.lk/lcms/course/view.php?id=842&lang=en) and [Science](https://e-thaksalawa.moe.gov.lk/lcms/course/view.php?id=844&lang=en) resources.
 - A/L references include NIE materials for [Physics](https://www.nie.lk/pdffiles/tg/AL_Syl%20Physics.pdf), [Economics](https://nie.lk/pdffiles/tg/eALSyl%20Econ.pdf), [Media Studies](https://nie.lk/pdffiles/tg/eALSyl%20Media.pdf) and [Science for Technology](https://www.nie.lk/pdffiles/tg/SFTGr12%2613SyllabusEng.pdf).
 - [src/library.ts](src/library.ts) links to 36 third-party papers at the Ministry's [e-thaksalawa archive](https://e-thaksalawa.moe.gov.lk/lcms/course/view.php?id=872&lang=en). Files that include answers can also appear under marking schemes. Original Ministry PDFs remain on their host. Thirty links returned PDFs during automated checks. Verify the remaining six A/L files on the target network before launch. These are Physics 2024 in English and Sinhala, Chemistry 2020, Accounting 2020, Sinhala 2024 and History 2019. Use the source link if a browser blocks an embedded preview. Additional resources are available from the Department of Examinations [paper library](https://www.doenets.lk/pastpapers) and [evaluation reports](https://www.doenets.lk/evaluationreports).
 - Edit [src/courses.ts](src/courses.ts), [src/practice.ts](src/practice.ts) or [src/ol](src/ol). Each bilingual chapter marks one recall term in square brackets per language per section. Keep each pair aligned. The unit order follows the Ministry of Education [e-thaksalawa](https://e-thaksalawa.moe.gov.lk/lcms/) course lists. Grade 10 and 11 have 32 and 25 Mathematics units, 20 and 15 Science units, and 10 and 8 History units. These independent revision summaries supplement the textbooks.
 - Run `npm run handouts -- --ol` for the 110 bilingual notes or `npm run handouts` for all 164 notes, 27 model papers and 27 marking guides in `public/study/`. Check text and glyphs, then commit the updated PDFs. Use Chrome locally. The generator uses Playwright Chromium when `CI=true`.
+- Run `npm run workbooks` to regenerate the six Grade 10 and Grade 11 workbooks after editing a written task or topic title. This uses Chrome for bilingual typesetting and Python 3.10+ with `reportlab` and `pypdf` for page layout. Set `PYTHON` if the interpreter is outside your path. Each workbook places the answers after the practice pages.
 - Only publish files you have permission to distribute. Record the source and retain permission evidence. The [artwork notes](docs/artwork.md) describe the original illustrations.
 
 Practice exams ship their questions and answer keys to the browser. Timing uses the device clock and continues while a draft is closed. Use these exams for revision only. Short answers match normalized alternatives separated by `|`. Structured and essay responses receive up to three marks each. A student can request staff review after saving written work. An administrator marks it in Studio. Reload the account to see returned feedback.

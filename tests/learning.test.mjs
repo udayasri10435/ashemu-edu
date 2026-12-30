@@ -5,10 +5,10 @@ import { PDFDocument } from 'pdf-lib'
 import { initial, manual, score, learning, day, shift } from '../src/core.ts'
 import { papers } from '../src/library.ts'
 import { subjects, lessons, exams } from '../src/courses.ts'
-import { olLessons, olExams, units } from '../src/ol/index.ts'
+import { olLessons, olExams, units, workbook } from '../src/ol/index.ts'
 import { geometry } from '../src/ol/geometry.ts'
-import { sciencePractice } from '../src/ol/sciencePractice.ts'
-import { historyPractice } from '../src/ol/historyPractice.ts'
+import { writtenTask } from '../src/ol/practice.ts'
+import { makeCards } from '../src/ol/cards.ts'
 import {
   publication,
   readPDF,
@@ -72,13 +72,12 @@ test('Bilingual O/L chapters, answer keys, grade reviews and Ministry links alig
       assert.equal(olExams.find((e) => e.id === subject + '-review-' + grade).questions.length, count)
       chapters.forEach((l, j) => {
         const u = units[l.id]
-        if (subject !== 'math') {
-          const exercise = (subject === 'science' ? sciencePractice : historyPractice)[
-            l.id.slice(subject.length + 1)
-          ]
-          assert.equal(exercise.length, 4)
-          exercise.forEach((line, i) => assert.match(line, i % 2 ? /[\u0d80-\u0dff]/ : /[a-z]/i))
-        }
+        const exercise = writtenTask(l.id)
+        assert.equal(exercise.length, 4)
+        exercise.forEach((line, i) => {
+          assert.equal(line, line.trim(), l.id)
+          assert.match(line, i % 2 ? /[\u0d80-\u0dff]/ : /[a-z]/i, l.id)
+        })
         assert.equal(u.number, j + 1)
         assert.match(u.titleSi, /[\u0d80-\u0dff]/)
         for (const url of [u.enUrl, u.siUrl])
@@ -100,15 +99,69 @@ test('Bilingual O/L chapters, answer keys, grade reviews and Ministry links alig
     })
   }
 })
+test('O/L lesson and grade cards cover every topic in both languages', () => {
+  for (const { id } of olLessons) {
+    const cards = makeCards({ lessonId: id })
+    assert.equal(cards.length, 4, id)
+    for (const card of cards.slice(0, 3)) {
+      for (const lang of [0, 1]) {
+        assert.ok(card.prompt[lang].includes('_____'))
+        assert.equal(card.prompt[lang].replace('_____', card.answer[lang]), card.explanation[lang])
+      }
+    }
+    assert.deepEqual([...cards[3].prompt, ...cards[3].answer], writtenTask(id))
+  }
+  for (const subject of ['math', 'science', 'history']) {
+    for (const grade of [10, 11]) {
+      const lessons = olLessons.filter((l) => l.grade === grade && l.subject === subject)
+      assert.deepEqual(
+        makeCards({ subject, grade }),
+        lessons.map((l) => makeCards({ lessonId: l.id })[3]),
+      )
+    }
+  }
+  assert.match(writtenTask('math-combined-probability')[2], /4\/7/)
+  assert.equal(writtenTask('math-constructor'), undefined)
+})
+test('Missed question cards match saved quiz and review prompts without changing results', () => {
+  for (const exam of olExams) {
+    const r = attempt(exam)
+    assert.deepEqual(makeCards({ missed: r }), [], exam.id)
+    r.answers[0] = ''
+    const saved = structuredClone(r)
+    const cards = makeCards({ missed: r })
+    assert.deepEqual(r, saved)
+    assert.equal(cards.length, 1, exam.id)
+    assert.equal(cards[0].prompt.join('\n'), exam.questions[0].prompt)
+    r.answers.fill('')
+    assert.deepEqual(
+      makeCards({ missed: r }).map((c) => c.prompt.join('\n')),
+      exam.questions.map((q) => q.prompt),
+    )
+  }
+})
 test('Local study library has readable notes per lesson and two papers per subject', async () => {
   const local = papers.filter((x) => !x.file.startsWith('https:'))
-  assert.equal(local.length, lessons.length + 2 * subjects.length)
+  assert.equal(local.length, lessons.length + 2 * subjects.length + 6)
+  const books = new Map()
+  for (const subject of ['math', 'history', 'science']) {
+    for (const grade of [10, 11]) {
+      const count = olLessons.filter((l) => l.subject === subject && l.grade === grade).length
+      books.set(workbook(subject, grade), Math.ceil(count / 3) + Math.ceil(count / 4))
+    }
+  }
   for (const item of local) {
     const bytes = await readFile('public/study/' + item.file)
     const pages = (await PDFDocument.load(bytes)).getPageCount()
     assert(pages > 0)
     if (units[item.id]) assert.equal(pages, 1, item.file)
+    if (books.has(item.file)) {
+      assert.equal(pages, books.get(item.file), item.file)
+      assert.equal(item.language, 'English & Sinhala')
+      books.delete(item.file)
+    }
   }
+  assert.equal(books.size, 0)
 })
 test('Upload validation rejects incomplete, active and oversized files', async () => {
   const valid = await readFile('public/study/math-10.pdf')

@@ -1,6 +1,6 @@
 import { subjects, lessons } from './courses.ts'
 import type { Paper } from './core.ts'
-import { units } from './ol/index.ts'
+import { subjectSi, units, workbook } from './ol/index.ts'
 const external = [
   ['math', '2024', 'English', '68016', '1/eol_mat_pp_p12_ans_2024.pdf'],
   ['math', '2019', 'Sinhala', '5364', '1/SM_Math_I%2CII%20pp_2019.PDF'],
@@ -90,6 +90,27 @@ for (const s of subjects) {
       file: l.pdf!,
       title: units[l.id] ? 'Grade ' + l.grade + ' · ' + l.title + ' · ' + units[l.id].titleSi : l.title,
     })
+  if (subjectSi[subject]) {
+    for (const grade of [10, 11]) {
+      papers.push({
+        id: subject + '-workbook-' + grade,
+        subject,
+        year,
+        language: 'English & Sinhala',
+        source,
+        type: 'Study notes',
+        file: workbook(subject, grade),
+        title:
+          'Grade ' +
+          grade +
+          ' · ' +
+          s.name +
+          ' workbook with answers · ' +
+          subjectSi[subject] +
+          ' වැඩපොත සහ පිළිතුරු',
+      })
+    }
+  }
   papers.push(
     {
       id: subject + '-model',

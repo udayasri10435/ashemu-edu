@@ -6,6 +6,7 @@ import { useApp } from './store'
 import { api, confirmation, endpoint, login } from './api'
 import type { Message } from './core'
 import { units } from './ol/index'
+import { CardPractice } from './CardPractice'
 
 export function Auth({ signup = false }: { signup?: boolean }) {
   const { t, connect, account } = useApp(),
@@ -470,6 +471,7 @@ export function Tutor() {
           {notes[0] || 'Select a topic'}
         </h3>
         <div className="buttons">
+          {unit && <CardPractice lessonId={lesson.id} si={!!useSinhala} />}
           {(live ? suggestions : suggestions.slice(1)).map((a) => (
             <button
               className="chip"

@@ -1,11 +1,12 @@
 import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, ExternalLink } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Download, ExternalLink } from 'lucide-react'
 import type { Lesson } from './core'
 import { useApp } from './store'
-import { Choice, Empty, Query, RowLink } from './ui'
-import { labels, units, type Unit } from './ol/index'
+import { asset, Choice, Empty, Query, RowLink } from './ui'
+import { labels, units, workbook, type Unit } from './ol/index'
 import { geometry } from './ol/geometry'
+import { CardPractice } from './CardPractice'
 const Written = lazy(() => import('./Written'))
 
 export function Contents({
@@ -17,7 +18,7 @@ export function Contents({
   grade: string
   change: (v: string) => void
 }) {
-  const { p, t } = useApp()
+  const { p, t, lang } = useApp()
   const [query, search] = useState('')
   const matches = items.filter(
     (l) =>
@@ -55,7 +56,7 @@ export function Contents({
         if (!rows.length) return null
         return (
           <section className="mb-6" key={g}>
-            <div className="between mb-3">
+            <div className="between mb-3 flex-wrap">
               <h3>
                 {t('Grade')} {g}
               </h3>
@@ -63,6 +64,15 @@ export function Contents({
                 {topics.filter((l) => p.done[l.id]).length} / {topics.length} {t('Completed')}
               </small>
             </div>
+            {topics.length > 0 && !query.trim() && (
+              <div className="buttons mb-3">
+                <CardPractice subject={topics[0].subject} grade={g} si={lang === 'si'} />
+                <a className="link" download href={asset('study/' + workbook(topics[0].subject, g))}>
+                  <Download size={17} />
+                  {lang === 'si' ? g + ' ශ්‍රේණිය වැඩපොත PDF' : 'Grade ' + g + ' workbook PDF'}
+                </a>
+              </div>
+            )}
             <div className="unit-list">
               {rows
                 .filter((l) => units[l.id])
@@ -169,12 +179,11 @@ export function Reading({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
           )}
         </section>
       ))}
-      {lesson.subject !== 'math' && (
-        <Suspense fallback={null}>
-          <Written key={lesson.id} id={lesson.id} mode={mode} />
-        </Suspense>
-      )}
+      <Suspense fallback={null}>
+        <Written key={lesson.id} id={lesson.id} mode={mode} />
+      </Suspense>
       <div className="buttons">
+        <CardPractice lessonId={lesson.id} si={mode === 'si'} />
         <Link className="link" to={'/tutor?lesson=' + lesson.id + (mode === 'si' ? '&lang=si' : '')}>
           Study with Tutor · වැඩිදුර අධ්‍යයනය
         </Link>

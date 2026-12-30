@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Clock3, CheckCircle2 } from 'lucide-react'
 import { useApp } from './store'
 import { api } from './api'
-import { units, subjectSi } from './ol/index'
+import { units, subjectSi, olExams } from './ol/index'
+import { CardPractice } from './CardPractice'
 import { Page, Query, SubjectChoice, Choice, Modal, Empty, SubjectIcon } from './ui'
 import { dateText, score, seconds, manual, maxMarks, id as uuid, type Result, type Draft } from './core'
 
@@ -272,7 +273,7 @@ export function TakeExam() {
 }
 export function Review() {
   const { id } = useParams(),
-    { t, p, update, account, tell, flush } = useApp()
+    { t, p, update, account, tell, flush, lang } = useApp()
   const r = p.results.find((x) => x.id === id)
   const [sent, flag] = useState(false)
   if (!r) return <Empty />
@@ -328,6 +329,11 @@ export function Review() {
         </span>
       </div>
       <div className="my-6 stack">
+        {s.incorrect > 0 && olExams.some((e) => e.id === r.exam.id) && (
+          <div className="buttons">
+            <CardPractice missed={r} si={lang === 'si'} />
+          </div>
+        )}
         {s.pending > 0 && (
           <div className="row">
             {s.pending} written answers await marking.{' '}
