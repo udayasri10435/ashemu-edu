@@ -8,8 +8,11 @@ import { bySubject, type Paper } from './core'
 import { api } from './api'
 import { units, subjectSi } from './ol/index'
 import { Contents, Geometry, Reading, LessonNav } from './OLStudy'
+import { books, booksFor, bookText, matchesBook, readingSubjects } from './ol/notes'
+import { BookCard, NotesLibrary, NotesLink } from './Notes'
 export function Catalogue({ mode }: { mode: string }) {
-  const { t, subjects, lessons } = useApp()
+  const { t, subjects: courses, lessons } = useApp()
+  const subjects = [...courses, ...readingSubjects]
   const [level, setLevel] = useState(mode === 'ol' ? 'O/L' : mode === 'al' ? 'A/L' : ''),
     [stream, setStream] = useState(''),
     [grade, setGrade] = useState(''),
@@ -18,12 +21,15 @@ export function Catalogue({ mode }: { mode: string }) {
     (s) =>
       (!level || s.level === level) &&
       (!stream || s.stream === stream) &&
-      (!grade || bySubject(lessons, s.id).some((l) => l.grade === +grade)) &&
+      (!grade ||
+        bySubject(lessons, s.id).some((l) => l.grade === +grade) ||
+        booksFor(s.id, grade).length > 0) &&
       [
         s.name,
         subjectSi[s.id],
         s.level,
         s.stream,
+        ...booksFor(s.id, grade).map(bookText),
         ...bySubject(lessons, s.id)
           .filter((l) => !grade || l.grade === +grade)
           .flatMap((x) => [x.title, units[x.id]?.titleSi]),
@@ -38,6 +44,7 @@ export function Catalogue({ mode }: { mode: string }) {
     return (
       <Page
         title={t(title)}
+        action={<NotesLink />}
         lead={t('Select your examination to browse subjects, lessons and practice papers.')}
       >
         <Shortcuts levels />
@@ -62,6 +69,7 @@ export function Catalogue({ mode }: { mode: string }) {
   return (
     <Page
       title={t(title)}
+      action={level !== 'A/L' && (!grade || +grade < 12) ? <NotesLink grade={grade} /> : undefined}
       lead={t(
         level === 'A/L'
           ? 'Choose your stream and subject.'
@@ -140,8 +148,11 @@ export function Subject() {
     [params] = useSearchParams(),
     { t, subjects, lessons, p, exams } = useApp()
   const [grade, change] = useState(params.get('grade') || '')
+  const reading = readingSubjects.find((x) => x.id === id)
+  if (reading) return <NotesLibrary only={reading} />
   const s = subjects.find((x) => x.id === id)
   if (!s) return <Empty />
+  const notes = booksFor(id, grade)
   const items = bySubject(lessons, id),
     list = items.filter((l) => !grade || l.grade === +grade)
   return (
@@ -149,9 +160,12 @@ export function Subject() {
       title={s.name}
       lead={s.level + ' · ' + (s.stream ? s.stream + ' · ' : '') + s.intro}
       action={
-        <Link className="btn" to={'/exams?subject=' + id}>
-          {t('Online Exams')} <ArrowRight size={18} />
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          {notes.length > 0 && <NotesLink subject={id} grade={grade} />}
+          <Link className="btn" to={'/exams?subject=' + id}>
+            {t('Online Exams')} <ArrowRight size={18} />
+          </Link>
+        </div>
       }
     >
       <div className="twocol">
@@ -187,6 +201,19 @@ export function Subject() {
           </div>
         )}
         <div className="stack">
+          {notes.length > 0 && (
+            <section className="stack subject-books">
+              <div className="between">
+                <h2>{t('Short notes')}</h2>
+                <Link className="link" to="/notes">
+                  {t('All subjects')} <ArrowRight size={16} />
+                </Link>
+              </div>
+              {notes.map((b) => (
+                <BookCard key={b.id} b={b} />
+              ))}
+            </section>
+          )}
           <h2>{t('Study Resources')}</h2>
           <RowLink title={t('Past Papers')} to={'/papers?subject=' + id} icon={<FileText />} />
           <RowLink
@@ -315,6 +342,16 @@ export function Library({ all = false }: { all?: boolean }) {
           .includes(query.trim().toLowerCase()),
     )
     .sort((a, b) => b.year.localeCompare(a.year))
+  const courseName = (id: string) => readingSubjects.find((x) => x.id === id)?.name || subject(id).name
+  const notes =
+    all &&
+    (!level || level === 'O/L') &&
+    !year &&
+    (type === 'Short notes' || ((!type || type === 'Study notes') && (sub || query.trim())))
+      ? books.filter(
+          (b) => (!sub || b.subject === sub) && matchesBook(b, courseName(b.subject), query, language),
+        )
+      : []
   function reset() {
     choose('')
     setYear('')
@@ -347,9 +384,12 @@ export function Library({ all = false }: { all?: boolean }) {
       title={t(all ? 'Study Resources' : 'Past Papers')}
       lead={t('Browse papers, marking schemes and printable revision notes.')}
       action={
-        <a href={official} className="link" rel="noreferrer" target="_blank">
-          Department of Examinations <ExternalLink size={16} />
-        </a>
+        <div className="buttons">
+          {all && level !== 'A/L' && <NotesLink subject={booksFor(sub).length ? sub : ''} />}
+          <a href={official} className="link" rel="noreferrer" target="_blank">
+            Department of Examinations <ExternalLink size={16} />
+          </a>
+        </div>
       }
     >
       <div className="filters">
@@ -368,7 +408,9 @@ export function Library({ all = false }: { all?: boolean }) {
           all
           value={sub}
           set={choose}
-          items={subjects.filter((s) => !level || s.level === level)}
+          items={[...subjects, ...(all ? readingSubjects : [])].filter(
+            (s) => !level || s.level === level,
+          )}
         />
         <Choice
           label="Year"
@@ -387,17 +429,30 @@ export function Library({ all = false }: { all?: boolean }) {
         <Choice
           label="Type"
           all="All types"
-          options={['Past paper', 'Model paper', 'Marking scheme', 'Study notes']}
+          options={[
+            'Past paper',
+            'Model paper',
+            'Marking scheme',
+            'Study notes',
+            ...(all ? ['Short notes'] : []),
+          ]}
           value={type}
           set={setType}
         />
       </div>
       <div className="between mb-5">
-        <small>{list.length} resources</small>
+        <small>{list.length + notes.length} resources</small>
         <button className="link" onClick={reset}>
           {t('Reset filters')}
         </button>
       </div>
+      {notes.length > 0 && (
+        <div className="book-grid mb-6">
+          {notes.map((b) => (
+            <BookCard key={b.id} b={b} query={query} subject={courseName(b.subject)} />
+          ))}
+        </div>
+      )}
       <div className="stack">
         {list.slice(0, limit).map((x) => (
           <div key={x.id} className="row">
@@ -434,7 +489,7 @@ export function Library({ all = false }: { all?: boolean }) {
           {t('Show more')}
         </button>
       )}
-      {!list.length && <Empty reset={reset} />}
+      {!list.length && !notes.length && <Empty reset={reset} />}
       <p className="note mt-6">
         Ministry PDFs open at the source. Use your browser’s download control to save a copy. For other
         years or unavailable previews, visit{' '}

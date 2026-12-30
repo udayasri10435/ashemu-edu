@@ -13,6 +13,7 @@ import {
 import { useApp } from './store'
 import { asset, SubjectIcon, RowLink } from './ui'
 import { day, learning } from './core'
+import { readingSubjects } from './ol/notes'
 export const shortcuts = [
   ['ol', 'books', 'O/L Education', 'Grades 10 & 11'],
   ['al', 'atom', 'A/L Education', 'Grades 12 & 13'],
@@ -238,7 +239,7 @@ export function Home() {
         </div>
         <div className="stats">
           {[
-            [subjects.length, 'All subjects'],
+            [subjects.length + readingSubjects.length, 'All subjects'],
             [lessons.length, 'Lessons'],
             [exams.length, 'Online Exams'],
           ].map(([n, label]) => (

@@ -8,6 +8,7 @@ import { Provider, useApp } from './store'
 import { asset } from './ui'
 import { Home } from './Home'
 import { Catalogue, Subject, Lesson, Library } from './Learn'
+import { NotesLibrary, NoteReader } from './Notes'
 import { ExamList, TakeExam, Review } from './Exam'
 import { Auth, About, Contact, Tutor } from './Services'
 import './style.css'
@@ -28,6 +29,7 @@ const education = [
   ['All subjects', '/learn'],
 ]
 const resources = [
+  ['O/L Short Notes', '/notes'],
   ['Study Resources', '/resources'],
   ['Dashboard', '/dashboard'],
   ['Study Planner', '/planner'],
@@ -242,6 +244,8 @@ function App() {
                       <Route key={p} path={p} element={<Catalogue mode={p} />} />
                     ))}
                     <Route path="/subject/:id" element={<Subject />} />
+                    <Route path="/notes" element={<NotesLibrary />} />
+                    <Route path="/notes/:id" element={<NoteReader />} />
                     <Route path="/lesson/:id" element={<Lesson />} />
                     <Route path="/papers" element={<Library />} />
                     <Route path="/resources" element={<Library all />} />

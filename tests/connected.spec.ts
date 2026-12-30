@@ -144,11 +144,12 @@ test('Failed saves survive cancelled sign-out, retry on reconnect and sync newer
   await page.goto(url + 'lesson/math-10')
   await button(page, 'Mark complete').click()
   await expect(button(page, 'Retry save')).toBeVisible()
-  page.once('dialog', async (dialog) => {
+  const cancelled = page.waitForEvent('dialog').then(async (dialog) => {
     expect(dialog.message()).toContain('discard')
     await dialog.dismiss()
   })
   await page.locator('footer').getByText('Sign out').click()
+  await cancelled
   await expect.poll(() => state.calls.filter((x) => x === 'save').length).toBeGreaterThanOrEqual(2)
   await expect(page.getByText('Completed', { exact: true })).toBeVisible()
   expect(state.calls).not.toContain('logout')

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { useApp } from './store'
 import type { Subject } from './core'
+import { booksFor } from './ol/notes'
 export const asset = (name: string) => import.meta.env.BASE_URL + name
 export function Page({
   title,
@@ -185,6 +186,8 @@ export function SubjectIcon({ id }: { id: string }) {
 }
 export function SubjectCard({ s, grade = '' }: { s: Subject; grade?: string }) {
   const { lessons, t } = useApp()
+  const count = lessons.filter((l) => l.subject === s.id && (!grade || l.grade === +grade)).length
+  const notes = booksFor(s.id, grade).length
   return (
     <Link
       className="panel interactive course"
@@ -199,7 +202,10 @@ export function SubjectCard({ s, grade = '' }: { s: Subject; grade?: string }) {
         <p>{s.intro}</p>
       </div>
       <span className="link mt-auto">
-        {lessons.filter((l) => l.subject === s.id).length} {t('Lessons')} <ArrowRight size={16} />
+        {[count && count + ' ' + t('Lessons'), notes && notes + ' ' + t('Short notes')]
+          .filter(Boolean)
+          .join(' · ')}{' '}
+        <ArrowRight size={16} />
       </span>
     </Link>
   )

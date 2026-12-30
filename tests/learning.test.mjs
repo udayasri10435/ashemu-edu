@@ -207,3 +207,35 @@ test('A student cannot publish a grade or supply altered exam prompts to staff',
   assert.notEqual(next.progress.results[0].answers[0], 'altered')
   assert.equal(score(next.progress.results[0]).percent, 90)
 })
+
+test('O/L web notes have complete page sets, subject matches and bilingual topic links', async () => {
+  const { books, readingSubjects, booksFor } = await import('../src/ol/notes.ts')
+  const courses = [...subjects, ...readingSubjects].filter((s) => s.level === 'O/L')
+  assert.equal(new Set(books.map((b) => b.id)).size, 30)
+  assert.equal(new Set(books.map((b) => b.subject)).size, 16)
+  assert.equal(
+    books.reduce((n, b) => n + b.pages, 0),
+    1150,
+  )
+  for (const course of readingSubjects) assert.ok(booksFor(course.id).length)
+  for (const b of books) {
+    assert.match(b.id, /^[a-z0-9-]+$/)
+    assert.equal(courses.filter((s) => s.id === b.subject).length, 1, b.id)
+    assert.ok(b.title && b.titleSi && b.idea && b.ideaSi && b.topics.length, b.id)
+    let prev = 0
+    for (const [n, en, si] of b.topics) {
+      assert.ok(Number.isInteger(n) && n > prev && n <= b.pages && en && si, b.id)
+      prev = n
+    }
+    for (const g of ['10', '11', '12', '13']) {
+      assert.equal(booksFor(b.subject, g).includes(b), +g <= 11 && (!b.grade || b.grade === +g), b.id)
+    }
+    for (let p = 0; p <= b.pages; p++) {
+      const file = 'public/notes/' + b.id + '/' + (p || 'cover') + '.webp'
+      const bytes = await readFile(file)
+      assert.equal(bytes.toString('ascii', 0, 4), 'RIFF', file)
+      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', file)
+      assert.equal(bytes.readUInt32LE(4) + 8, bytes.length, file)
+    }
+  }
+})

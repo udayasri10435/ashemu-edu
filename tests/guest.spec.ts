@@ -273,6 +273,9 @@ test('Every public route fits narrow screens without exceptions', async ({ page 
     'al',
     'levels',
     'learn',
+    'notes',
+    'notes/ict',
+    'subject/drama',
     'subject/math',
     'lesson/math-10',
     'exams',
@@ -297,4 +300,67 @@ test('Every public route fits narrow screens without exceptions', async ({ page 
     )
   }
   expect(errors).toEqual([])
+})
+
+test('O/L short notes open directly in each subject and zoom on mobile', async ({ page }) => {
+  const pdfRequests: string[] = []
+  page.on('request', (req) => {
+    if (req.url().includes('.pdf')) pdfRequests.push(req.url())
+  })
+  await page.setViewportSize({ width: 360, height: 780 })
+  await visit(page, 'subject/science')
+  await expect(page.locator('.subject-books .reading-card')).toHaveCount(4)
+  await page.locator('.subject-books a[href$="/notes/biology"]').click()
+  const sheets = page.locator('.reading-sheet')
+  await expect(sheets).toHaveCount(110)
+  const current = page.getByLabel('Page', { exact: true })
+  await page.getByLabel('Jump to topic').selectOption('10')
+  await expect(current).toHaveValue('10')
+  await expect(sheets.nth(9).locator('img')).toBeInViewport()
+  await button(page, 'Zoom in').click()
+  await expect(button(page, 'Fit to width')).toHaveText('150%')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+  expect(await page.locator('.reading-sheets').evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
+    true,
+  )
+  await button(page, 'Fit to width').click()
+  await current.selectOption('110')
+  await expect(sheets.last()).toBeInViewport()
+  await expect
+    .poll(() =>
+      sheets
+        .last()
+        .locator('img')
+        .evaluate((el: HTMLImageElement) => el.naturalWidth),
+    )
+    .toBeGreaterThan(1000)
+  await expect(button(page, 'Next page')).toBeDisabled()
+  await button(page, 'Previous page').click()
+  await expect(current).toHaveValue('109')
+  await expect(page.locator('iframe, embed, object')).toHaveCount(0)
+  expect(pdfRequests).toEqual([])
+})
+test('O/L short notes by subject, grade and bilingual topic search', async ({ page }) => {
+  await visit(page, 'ol')
+  await page.getByLabel('Grade', { exact: true }).selectOption('11')
+  await page.getByRole('searchbox').fill('Drama and Theatre')
+  await page.locator('.course').click()
+  const cards = page.locator('.reading-card')
+  await expect(cards).toHaveCount(3)
+  await page.getByLabel('Grade', { exact: true }).selectOption('10')
+  await expect(cards).toHaveCount(2)
+  await page.locator('.heading a[href$="/notes"]').click()
+  await expect(cards).toHaveCount(30)
+  await page.getByRole('searchbox').fill('කාර්මික විප්ලවය')
+  await expect(page.locator('.reading-card[href$="/notes/history-11?page=1"]')).toHaveCount(1)
+  await page.getByRole('searchbox').fill('The Vendor of Sweets')
+  await cards.click()
+  await expect(page.getByLabel('Page', { exact: true })).toHaveValue('48')
+  await expect(page.locator('.reading-sheet').nth(47)).toBeInViewport()
+  await visit(page, 'resources')
+  await page.getByLabel('Type', { exact: true }).selectOption('Short notes')
+  await expect(cards).toHaveCount(30)
+  await page.getByLabel('Subject', { exact: true }).selectOption('ict')
+  await expect(cards).toHaveCount(1)
+  await expect(cards).toHaveAttribute('href', /#\/notes\/ict$/)
 })
