@@ -1,4 +1,5 @@
 import type { Subject } from '../core.ts'
+import { sectionsFor, sources, type Section, type Topic } from './revision.ts'
 
 // These subjects have reading material but no online exams or graded activities.
 export const readingSubjects: Subject[] = [
@@ -9,13 +10,13 @@ export const readingSubjects: Subject[] = [
   ['art', 'Art', 'චිත්‍ර කලාව'],
 ].map(([id, name, intro]) => ({ id, name, intro, level: 'O/L', stream: '' }))
 
-type Topic = [page: number, en: string, si: string]
 export type Book = {
   id: string
   subject: string
   grade: 10 | 11 | null
   pages: number
-  language: 'Sinhala' | 'English' | 'English & Sinhala'
+  sections: Section[]
+  source: string
   title: string
   titleSi: string
   topics: Topic[]
@@ -33,9 +34,20 @@ function book(
   idea: string,
   ideaSi: string,
   topics: Topic[],
-  language: Book['language'] = 'Sinhala',
 ): Book {
-  return { id, subject, grade, pages, title, titleSi, idea, ideaSi, topics, language }
+  return {
+    id,
+    subject,
+    grade,
+    pages,
+    title,
+    titleSi,
+    idea,
+    ideaSi,
+    topics,
+    source: sources[id],
+    sections: sectionsFor(id, subject, grade, topics),
+  }
 }
 
 // Page numbers count from the first supplied page, including covers.
@@ -113,8 +125,8 @@ export const books: Book[] = [
     'science',
     10,
     16,
-    'Science diagrams and flowcharts',
-    'විද්‍යා රූප සටහන් හා ගැලීම් සටහන්',
+    'Science processes and graphs',
+    'විද්‍යා ක්‍රියාවලි හා ප්‍රස්තාර',
     'The gradient of a distance–time graph gives speed. A horizontal segment means that the distance travelled stays the same during that interval.',
     'දුර හා කාලය අතර ප්‍රස්තාරයක අනුක්‍රමණයෙන් වේගය ලැබේ. තිරස් රේඛා ඛණ්ඩයකින් දැක්වෙන්නේ එම කාලය තුළ ගමන් කළ දුර වෙනස් නොවූ බවයි.',
     [
@@ -135,12 +147,11 @@ export const books: Book[] = [
     'A good explanation connects the observation to a scientific principle. Write your answer first, then check the sample answers from page 8.',
     'නිරීක්ෂණය විද්‍යාත්මක මූලධර්මයකට සම්බන්ධ කර පැහැදිලි කරන්න. මුලින් ඔබේම පිළිතුර ලියා ඉන්පසු 8 වන පිටුවේ සිට ඇති ආදර්ශ පිළිතුරු සමඟ සසඳන්න.',
     [
-      [1, 'Practice questions', 'පුහුණු ප්‍රශ්න'],
+      [1, 'Chemistry of life', 'ජීවයේ රසායනික පදනම'],
       [2, 'Newton’s laws', 'නිව්ටන්ගේ නියම'],
       [7, 'Electric current', 'විද්‍යුත් ධාරාව'],
-      [8, 'Sample answers', 'ආදර්ශ පිළිතුරු'],
+      [8, 'Inheritance', 'ආවේණිය'],
     ],
-    'English & Sinhala',
   ),
   book(
     'history-10',
@@ -189,8 +200,8 @@ export const books: Book[] = [
     'history',
     null,
     2,
-    'History facts, tables and map',
-    'ඉතිහාස කරුණු, වගු හා සිතියම',
+    'Historical evidence, places and dates',
+    'ඓතිහාසික සාක්ෂි, ස්ථාන හා දින',
     'For each place on the map, recall a related event and the source that tells us about it. Then cover the labels and locate the place again.',
     'සිතියමේ එක් එක් ස්ථානයට සම්බන්ධ සිදුවීමක් හා ඒ ගැන කියන මූලාශ්‍රයක් සිහි කරන්න. පසුව නම් වසා නැවත එම ස්ථානය සලකුණු කරන්න.',
     [
@@ -210,9 +221,11 @@ export const books: Book[] = [
     [
       [2, 'Data and information', 'දත්ත හා තොරතුරු'],
       [10, 'Storage', 'ආචයනය'],
+      [13, 'Computer ports', 'පරිගණක කෙවෙනි'],
       [19, 'Computer networks', 'පරිගණක ජාල'],
-      [22, 'Unicode', 'යුනිකෝඩ්'],
-      [25, 'Software', 'මෘදුකාංග'],
+      [22, 'Unicode and number systems', 'යුනිකෝඩ් හා සංඛ්‍යා පද්ධති'],
+      [23, 'Logic gates and truth tables', 'තාර්කික ද්වාර හා සත්‍යතා වගු'],
+      [25, 'Software and algorithms', 'මෘදුකාංග හා ඇල්ගොරිතම'],
       [28, 'Word processing', 'වදන් සැකසීම'],
       [31, 'Spreadsheets', 'පැතුරුම්පත්'],
       [34, 'Database fields', 'දත්ත සමුදා ක්ෂේත්‍ර'],
@@ -223,8 +236,8 @@ export const books: Book[] = [
     'sinhala',
     null,
     39,
-    'Sinhala literature questions and answers',
-    'සිංහල සාහිත්‍ය ප්‍රශ්න හා පිළිතුරු',
+    'Sinhala stories, poetry and lyrics',
+    'සිංහල කතා, කවි හා ගීත',
     'A simile compares two things. Identify both, then explain the quality they share and how it helps the reader picture a scene.',
     'උපමාවකදී සසඳන දෙය හා එයට සමාන කරන දෙය හඳුනාගන්න. දෙකටම පොදු ගුණය හා එය දර්ශනය මවා ගැනීමට උපකාර වන අයුරු පැහැදිලි කරන්න.',
     [
@@ -239,8 +252,8 @@ export const books: Book[] = [
     'sinhala',
     null,
     69,
-    'Quotations for literary criticism',
-    'සාහිත්‍ය විචාර සඳහා උද්ධෘත',
+    'Literary criticism and imagery',
+    'සාහිත්‍ය විචාරය හා චිත්ත රූප',
     'Choose a quotation that supports one claim. Explain how a particular word reveals a character’s feelings or helps develop a theme.',
     'ඔබේ එක් අදහසක් තහවුරු කරන උද්ධෘතයක් තෝරන්න. එහි විශේෂිත වචනයකින් චරිතයක හැඟීම් හෝ තේමාව මතු වන අයුරු විස්තර කරන්න.',
     [
@@ -281,19 +294,19 @@ export const books: Book[] = [
       [24, 'The Prince and the Pauper', 'කුමාරයා සහ දිළින්දා'],
       [48, 'The Vendor of Sweets', 'රසකැවිලි වෙළෙන්දා'],
     ],
-    'English',
   ),
   book(
     'buddhism-tables',
     'buddhism',
     null,
     10,
-    'Buddhism revision tables',
-    'බුද්ධ ධර්මය පුනරීක්ෂණ වගු',
+    'Buddhist teachings and revival',
+    'බුදු දහම හා බෞද්ධ පුනරුදය',
     'The Four Noble Truths address suffering, its origin, its cessation and the path leading to cessation. Recall the four in order and explain how they are connected.',
     'චතුරාර්ය සත්‍යයට දුක, දුකට හේතුව, දුක නැති කිරීම හා දුක නැති කිරීමේ මාර්ගය අයත් වේ. පිළිවෙළින් ඒවා සිහි කර එකිනෙක අතර සම්බන්ධය විස්තර කරන්න.',
     [
       [1, 'Four sights and Four Noble Truths', 'සතර පෙර නිමිති හා චතුරාර්ය සත්‍යය'],
+      [4, 'The 38 blessings of the Mangala Sutta', 'මංගල සූත්‍රයේ මංගල කරුණු 38'],
       [7, 'Buddhist revival', 'බෞද්ධ පුනරුදය'],
     ],
   ),
@@ -308,9 +321,10 @@ export const books: Book[] = [
     'කරුණාව එදිනෙදා තීරණයකට මඟ පෙන්විය හැකිය. ක්‍රියාකාරකමකට එක් කර නොගත් මිතුරකුට ඔබ උදව් කරන ආකාරය හා එම ක්‍රියාවේ චේතනාව පැහැදිලි කරන්න.',
     [
       [1, 'The life of the Buddha', 'බුද්ධ චරිතය'],
-      [9, 'Lesson 7', '7 වන පාඩම'],
-      [13, 'Lesson 9', '9 වන පාඩම'],
-      [24, 'Lesson 20', '20 වන පාඩම'],
+      [9, 'Five and Eight Precepts', 'පන්සිල් හා අටසිල්'],
+      [13, 'Free inquiry in the Kalama Sutta', 'කාලාම සූත්‍රයේ නිදහස් විමසීම'],
+      [19, 'The first three Buddhist councils', 'පළමු ධර්ම සංගායනා තුන'],
+      [24, 'Buddhist art and architecture', 'බෞද්ධ කලාව හා ගෘහ නිර්මාණය'],
     ],
   ),
   book(
@@ -318,8 +332,8 @@ export const books: Book[] = [
     'business',
     null,
     46,
-    'Business and accounting questions',
-    'ව්‍යාපාර හා ගිණුම්කරණ ප්‍රශ්න',
+    'Business and cost accounting',
+    'ව්‍යාපාර හා පිරිවැය ගිණුම්කරණය',
     'A cash purchase of equipment increases equipment and reduces cash by the same amount. Both are assets, so the transaction leaves total assets unchanged.',
     'මුදලට උපකරණ මිලදී ගත් විට උපකරණ වැඩි වී මුදල් එම ප්‍රමාණයෙන්ම අඩු වේ. දෙකම වත්කම් නිසා මුළු වත්කම්වල අගය වෙනස් නොවේ.',
     [
@@ -329,7 +343,7 @@ export const books: Book[] = [
       [25, 'Petty cash', 'සුළු මුදල්'],
       [31, 'Commercial banks', 'වාණිජ බැංකු'],
       [37, 'Transport', 'ප්‍රවාහනය'],
-      [43, 'Direct costs', 'සෘජු පිරිවැය'],
+      [43, 'Direct costs and gross profit', 'සෘජු පිරිවැය හා දළ ලාභය'],
     ],
   ),
   book(
@@ -360,10 +374,11 @@ export const books: Book[] = [
     'ජන ඝනත්වය සොයන්නේ ජනගහනය භූමි ප්‍රමාණයෙන් බෙදීමෙනි. ජන ඝනත්ව සිතියමක විශාලත්වයෙන් වෙනස් දිස්ත්‍රික්ක දෙකක් සැසඳීමට පෙර සුචිය කියවන්න.',
     [
       [3, 'Grade 10 · Earth systems', '10 ශ්‍රේණිය · පෘථිවි පද්ධති'],
-      [8, 'Earth structure', 'පෘථිවි ව්‍යුහය'],
-      [18, 'Grade 10 · Term 3', '10 ශ්‍රේණිය · තෙවන වාරය'],
+      [8, 'Earth structure and relief rainfall', 'පෘථිවි ව්‍යුහය හා කඳුකර වර්ෂාව'],
+      [13, 'Marine and inland fisheries', 'කරදිය හා මිරිදිය ධීවර කර්මාන්තය'],
+      [18, 'Sri Lankan industries', 'ශ්‍රී ලංකාවේ කර්මාන්ත'],
       [31, 'Grade 11 · Population', '11 ශ්‍රේණිය · ජනගහනය'],
-      [38, 'Development', 'සංවර්ධනය'],
+      [38, 'Development and map skills', 'සංවර්ධනය හා සිතියම් කුසලතා'],
       [43, 'Natural hazards', 'ස්වාභාවික ආපදා'],
     ],
   ),
@@ -433,6 +448,7 @@ export const books: Book[] = [
       [5, 'Germination', 'ප්‍රරෝහණය'],
       [9, 'Farming systems', 'ගොවිතැන් ක්‍රම'],
       [13, 'Harvest transport', 'අස්වනු ප්‍රවාහනය'],
+      [17, 'Nutrition and edible yield', 'පෝෂණය හා ආහාරයට ගත හැකි ප්‍රතිශතය'],
       [21, 'Animal husbandry', 'සත්ත්ව පාලනය'],
       [41, 'Food quality', 'ආහාරයේ ගුණාත්මක බව'],
     ],
@@ -442,8 +458,8 @@ export const books: Book[] = [
     'ol-media',
     null,
     60,
-    'Communication and media exercises',
-    'සන්නිවේදනය හා මාධ්‍ය අභ්‍යාස',
+    'Communication and news reporting',
+    'සන්නිවේදනය හා පුවත් වාර්තාකරණය',
     'Identify the sender, message, channel, receiver and feedback in a school announcement. Compare the feedback available in an assembly and on a noticeboard.',
     'පාසල් නිවේදනයක සන්නිවේදකයා, පණිවිඩය, මාධ්‍යය, ග්‍රාහකයා හා ප්‍රතිපෝෂණය හඳුනාගන්න. රැස්වීමකදී හා දැන්වීම් පුවරුවකදී ලැබෙන ප්‍රතිපෝෂණය සසඳන්න.',
     [
@@ -571,6 +587,7 @@ export const books: Book[] = [
     'සිතුවමක මුලින්ම ඇස ගැටෙන කොටස හඳුනාගන්න. ආලෝකය, වර්ණය හෝ ප්‍රමාණය අතර වෙනස එම කොටසට අවධානය යොමු කරන ආකාරය විස්තර කරන්න.',
     [
       [2, 'Artists and paintings', 'චිත්‍ර ශිල්පීන් හා සිතුවම්'],
+      [11, 'Story illustration', 'කතා නිදර්ශන චිත්‍ර'],
       [21, 'Murals', 'බිතු සිතුවම්'],
       [38, 'Drawing in stages', 'පියවරෙන් පියවර ඇඳීම'],
       [50, 'Colour studies', 'වර්ණ අධ්‍යයනය'],
@@ -585,7 +602,7 @@ export function booksFor(subject: string, grade = '') {
   )
 }
 
-const subjectNames: Record<string, string> = {
+export const subjectNames: Record<string, string> = {
   math: 'ගණිතය',
   science: 'විද්‍යාව',
   history: 'ඉතිහාසය',
@@ -600,14 +617,27 @@ const subjectNames: Record<string, string> = {
   ...Object.fromEntries(readingSubjects.map((s) => [s.id, s.intro])),
 }
 export function bookText(b: Book) {
-  return [subjectNames[b.subject], b.title, b.titleSi, b.idea, b.ideaSi, ...b.topics.flat()].join(' ')
+  return [
+    subjectNames[b.subject],
+    b.title,
+    b.titleSi,
+    b.idea,
+    b.ideaSi,
+    ...b.sections.flatMap((s) => [s.title, s.titleSi, ...s.paragraphs.flat()]),
+  ].join(' ')
 }
-export function matchesBook(b: Book, course: string, query: string, language: string) {
+
+// Sinhala keyboards may insert joiners when forming a conjunct.
+export const fold = (s: string) =>
+  s
+    .normalize()
+    .toLowerCase()
+    .replace(/[\u200c\u200d]/g, '')
+const index = new Map(books.map((b) => [b.id, fold(bookText(b))]))
+export function matchesBook(b: Book, course: string, query: string, language = '') {
+  const key = fold(query.trim())
   return (
-    (!language || b.language.includes(language)) &&
-    (course + ' ' + bookText(b))
-      .normalize()
-      .toLowerCase()
-      .includes(query.trim().normalize().toLowerCase())
+    (!language || language === 'English' || language === 'Sinhala') &&
+    (!key || fold(course).includes(key) || index.get(b.id)!.includes(key))
   )
 }

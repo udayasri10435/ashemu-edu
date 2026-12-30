@@ -208,8 +208,8 @@ test('A student cannot publish a grade or supply altered exam prompts to staff',
   assert.equal(score(next.progress.results[0]).percent, 90)
 })
 
-test('O/L web notes have complete page sets, subject matches and bilingual topic links', async () => {
-  const { books, readingSubjects, booksFor } = await import('../src/ol/notes.ts')
+test('O/L web notes have searchable bilingual paragraphs in every subject and topic', async () => {
+  const { books, readingSubjects, booksFor, matchesBook } = await import('../src/ol/notes.ts')
   const courses = [...subjects, ...readingSubjects].filter((s) => s.level === 'O/L')
   assert.equal(new Set(books.map((b) => b.id)).size, 30)
   assert.equal(new Set(books.map((b) => b.subject)).size, 16)
@@ -230,12 +230,34 @@ test('O/L web notes have complete page sets, subject matches and bilingual topic
     for (const g of ['10', '11', '12', '13']) {
       assert.equal(booksFor(b.subject, g).includes(b), +g <= 11 && (!b.grade || b.grade === +g), b.id)
     }
-    for (let p = 0; p <= b.pages; p++) {
-      const file = 'public/notes/' + b.id + '/' + (p || 'cover') + '.webp'
-      const bytes = await readFile(file)
-      assert.equal(bytes.toString('ascii', 0, 4), 'RIFF', file)
-      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', file)
-      assert.equal(bytes.readUInt32LE(4) + 8, bytes.length, file)
+
+    assert.ok(b.source && !b.source.includes('\\'))
+    assert.ok(b.sections.length >= b.topics.length)
+    for (const [i, sec] of b.sections.entries()) {
+      const label = b.id + ' ' + sec.title
+      if (i < b.topics.length) assert.deepEqual([sec.sourcePage, sec.title, sec.titleSi], b.topics[i])
+      assert.match(sec.titleSi, /\p{Script=Sinhala}/u, label)
+      assert.ok(sec.paragraphs.length, label)
+      const content = sec.paragraphs.flat().join(' ')
+      assert.ok(content.length > 175, label)
+      assert.doesNotMatch(content, /�|\.webp|<img|\.pdf/i, label)
+      for (const [en, si] of sec.paragraphs) {
+        assert.match(en, /[A-Za-z]/, label)
+        assert.match(si, /\p{Script=Sinhala}/u, label)
+      }
+      for (const sentence of sec.paragraphs[0]) assert.ok(matchesBook(b, '', sentence), label)
     }
   }
+  assert.equal(books.flatMap((b) => b.sections).length, 243)
+  const ict = books.find((b) => b.id === 'ict')
+  assert.ok(matchesBook(ict, '', 'u+0d9a', 'Sinhala'))
+  assert.ok(matchesBook(ict, '', 'යුනිකෝඩ්', 'English'))
+  assert.ok(!matchesBook(ict, '', 'Unicode', 'Tamil'))
+  assert.ok(
+    matchesBook(
+      books.find((b) => b.id === 'biology'),
+      '',
+      'ප්රෝටීන',
+    ),
+  )
 })

@@ -1,26 +1,43 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
-  Minus,
-  Plus,
-  RotateCcw,
-} from 'lucide-react'
-import { books, matchesBook, readingSubjects, type Book } from './ol/notes'
+import { ArrowLeft, ArrowRight, BookOpen, ArrowUp } from 'lucide-react'
+import { books, fold, matchesBook, readingSubjects, subjectNames, type Book } from './ol/notes'
+import type { Section } from './ol/revision'
 import type { Subject } from './core'
 import { useApp } from './store'
-import { asset, Page, Query, Choice, Empty, SubjectChoice } from './ui'
+import { Page, Query, Choice, Empty, SubjectChoice } from './ui'
 import './notes.css'
 
 const shortNotes = 'O/L Short Notes'
-const path = (b: Book, page: string | number) => asset('notes/' + b.id + '/' + page + '.webp')
-const matches = (s: string, query: string) =>
-  s.normalize().toLowerCase().includes(query.trim().normalize().toLowerCase())
+type Mode = 'both' | 'en' | 'si'
+const includes = (s: string, q: string) => fold(s).includes(q)
+const linesOf = (s: Section, mode: Mode) =>
+  [[s.title, s.titleSi], ...s.paragraphs].flatMap((pair) =>
+    mode === 'both' ? pair : [pair[mode === 'en' ? 0 : 1]],
+  )
 
+// Match without Sinhala joiners, then highlight the original text with its shaping intact.
+function Highlight({ line, q }: { line: string; q: string }) {
+  if (!q || !includes(line, q)) return line
+  const value = line.normalize()
+  const offsets: number[] = []
+  for (let i = 0; i < value.length; i++) if (!/[\u200c\u200d]/.test(value[i])) offsets.push(i)
+  offsets.push(value.length)
+  const lowered = fold(value)
+  const parts = []
+  let cursor = 0
+  for (let i = lowered.indexOf(q); i !== -1; i = lowered.indexOf(q, cursor)) {
+    parts.push(value.slice(offsets[cursor], offsets[i]))
+    cursor = i + q.length
+    parts.push(<mark key={i}>{value.slice(offsets[i], offsets[cursor])}</mark>)
+  }
+  return (
+    <>
+      {parts}
+      {value.slice(offsets[cursor])}
+    </>
+  )
+}
 export function NotesLink({ subject = '', grade = '' }: { subject?: string; grade?: string }) {
   const { t } = useApp()
   const params = new URLSearchParams()
@@ -34,56 +51,70 @@ export function NotesLink({ subject = '', grade = '' }: { subject?: string; grad
   )
 }
 
-function bookInfo(b: Book, t: (s: string) => string) {
-  return [b.grade ? t('Grade') + ' ' + b.grade : 'O/L', b.language, b.pages + ' ' + t('pages')].join(
-    ' · ',
-  )
-}
-
 export function BookCard({ b, query = '', subject }: { b: Book; query?: string; subject?: string }) {
-  const { t, lang } = useApp()
-  const match = query.trim() && b.topics.find(([, en, si]) => matches(en + ' ' + si, query))
+  const { t } = useApp()
+  const q = fold(query.trim())
+  const result =
+    q &&
+    [b.idea, b.ideaSi, ...b.sections.flatMap((s) => linesOf(s, 'both'))].find((line) =>
+      includes(line, q),
+    )
+  const url = '/notes/' + b.id + (result ? '?q=' + encodeURIComponent(query.trim()) : '')
+  const start = result ? Math.max(0, fold(result).indexOf(q) - 38) : 0
   return (
-    <Link
-      className="reading-card interactive"
-      to={'/notes/' + b.id + (match ? '?page=' + match[0] : '')}
-    >
-      <div className="book-jacket">
-        <img loading="lazy" src={path(b, 'cover')} alt="" />
+    <Link className="reading-card interactive" to={url}>
+      <div className="between">
+        <small className="book-course">{subject || subjectNames[b.subject]}</small>
+        <small>{b.grade ? t('Grade') + ' ' + b.grade : 'O/L'}</small>
       </div>
-      <div className="min-w-0">
-        {subject && <small className="book-course">{subject}</small>}
-        <h3 lang="en">{b.title}</h3>
-        <p lang="si">{b.titleSi}</p>
-        <small>{bookInfo(b, t)}</small>
+      <h3 lang="en">
+        <Highlight line={b.title} q={q} />
+      </h3>
+      <p lang="si">
+        <Highlight line={b.titleSi} q={q} />
+      </p>
+      {result ? (
+        <div className="excerpt">
+          {start > 0 ? '…' : ''}
+          <Highlight line={result.slice(start, start + q.length + 95)} q={q} />
+          {result.length > start + q.length + 95 ? '…' : ''}
+        </div>
+      ) : (
+        <small className="topic-preview">
+          {b.sections
+            .slice(0, 3)
+            .map((s) => s.title)
+            .join(' · ')}
+        </small>
+      )}
+      <div className="between card-action">
+        <small>
+          {b.sections.length} {t('topics')}
+        </small>
         <span className="link">
-          {match ? match[lang === 'si' ? 2 : 1] + ' · ' + t('Page') + ' ' + match[0] : t('Read notes')}{' '}
-          <ArrowRight size={15} />
+          {t('Read notes')} <ArrowRight size={15} />
         </span>
       </div>
     </Link>
   )
 }
-
 export function NotesLibrary({ only }: { only?: Subject }) {
   const { subjects, t, lang } = useApp()
   const [params] = useSearchParams()
-  const [query, search] = useState(''),
+  const [query, search] = useState(params.get('q') || ''),
     [subject, choose] = useState(only?.id || params.get('subject') || ''),
-    [grade, change] = useState(params.get('grade') || ''),
-    [language, setLanguage] = useState('')
+    [grade, change] = useState(params.get('grade') || '')
   const courses = [...subjects, ...readingSubjects].filter((s) => books.some((b) => b.subject === s.id))
   const rows = books.filter(
     (b) =>
       (!subject || b.subject === subject) &&
       (!grade || !b.grade || b.grade === +grade) &&
-      matchesBook(b, courses.find((c) => c.id === b.subject)?.name || '', query, language),
+      matchesBook(b, courses.find((c) => c.id === b.subject)?.name || '', query),
   )
   const reset = () => {
     search('')
     choose(only?.id || '')
     change('')
-    setLanguage('')
   }
   return (
     <Page
@@ -91,7 +122,8 @@ export function NotesLibrary({ only }: { only?: Subject }) {
       lead={
         only
           ? 'O/L · ' + only.intro
-          : t('Find a subject or search by topic.') + (lang === 'en' ? ' · විෂය හෝ පාඩම අනුව සොයන්න' : '')
+          : t('Search the full text in English or Sinhala.') +
+            (lang === 'en' ? ' · ඉංග්‍රීසි හෝ සිංහල වචන යොදා සොයන්න' : '')
       }
       action={
         only ? (
@@ -113,18 +145,11 @@ export function NotesLibrary({ only }: { only?: Subject }) {
           set={change}
           options={['10', '11'].map((g) => [g, t('Grade') + ' ' + g])}
         />
-        <Choice
-          label={t('Language')}
-          all="All languages"
-          value={language}
-          set={setLanguage}
-          options={['English', 'Sinhala']}
-        />
       </div>
       <div className="between mb-5">
         <small aria-live="polite">
-          {rows.length} {t('books')} · {rows.reduce((n, b) => n + b.pages, 0).toLocaleString('en')}{' '}
-          {t('pages')}
+          {rows.length} {t('books')} ·{' '}
+          {rows.reduce((n, b) => n + b.sections.length, 0).toLocaleString('en')} {t('topics')}
         </small>
         <button className="link" onClick={reset}>
           {t('Reset filters')}
@@ -151,216 +176,156 @@ export function NotesLibrary({ only }: { only?: Subject }) {
 export function NoteReader() {
   const { id } = useParams()
   const [params] = useSearchParams()
-  const b = books.find((b) => b.id === id)
+  const b = books.find((x) => x.id === id)
   if (!b) return <NotesLibrary />
-  return <Reader key={id} b={b} start={Number(params.get('page'))} />
+  const oldPage = Number(params.get('page'))
+  const number = Number(params.get('section')) || b.topics.filter(([p]) => p <= oldPage).length
+  return <Reader key={b.id + params.toString()} b={b} initial={params.get('q') || ''} start={number} />
 }
 
-function Sheet({ b, n }: { b: Book; n: number }) {
-  const { t } = useApp()
-  const [error, setError] = useState(false)
-  const wide = b.id === 'english-novels' || b.id === 'civic-economy'
-  const letter =
-    b.id === 'buddhism-lessons' ||
-    b.id === 'sinhala-quotations' ||
-    (b.id === 'geography' && (n <= 2 || n === 18 || n === 19 || n >= 29))
-  const title = b.title + ' · ' + t('Page') + ' ' + n
-  const section = b.topics.find(([page]) => page === n)
-  return (
-    <figure className="reading-sheet">
-      <figcaption>
-        {t('Page')} {n}{' '}
-        {section && (
-          <>
-            {' '}
-            · {section[1]} · <span lang="si">{section[2]}</span>
-          </>
-        )}
-      </figcaption>
-      {error ? (
-        <button className="btn outline" onClick={() => setError(false)}>
-          <RotateCcw size={16} />
-          {t('Retry')} · {title}
-        </button>
-      ) : (
-        <img
-          loading="lazy"
-          decoding="async"
-          width={wide ? 1800 : letter ? 1391 : 1273}
-          height={wide ? 1013 : 1800}
-          alt={title + (section ? ' · ' + section[1] + ' · ' + section[2] : '')}
-          src={path(b, n)}
-          onError={() => setError(true)}
-        />
-      )}
-    </figure>
-  )
-}
-
-function Reader({ b, start }: { b: Book; start: number }) {
-  const { subject, t, lang } = useApp()
-  const course = readingSubjects.find((s) => s.id === b.subject) || subject(b.subject)
-  const [page, setPage] = useState(1),
-    [zoom, setZoom] = useState(100)
-  const bar = useRef<HTMLDivElement>(null),
-    sheets = useRef<HTMLDivElement>(null)
-  const position = useRef<{ page: number; fraction: number } | null>(null)
-  const numbers = Array.from({ length: b.pages }, (_, i) => i + 1)
-  const chapter = b.topics.findLast(([p]) => p <= page)
-
-  function jump(n: number) {
-    const sheet = sheets.current?.children[n - 1]
-    if (!sheet || !bar.current) return
-    window.scrollBy(0, sheet.getBoundingClientRect().top - bar.current.offsetHeight - 6)
-    sheets.current!.scrollLeft = 0
-    setPage(n)
-  }
-  // The main navigation returns to the top after a route change.
+function Reader({ b, initial, start }: { b: Book; initial: string; start: number }) {
+  const { t, subjects } = useApp()
+  const course = [...subjects, ...readingSubjects].find((item) => item.id === b.subject)
+  const [mode, changeMode] = useState<Mode>('both')
+  const [query, setQuery] = useState(initial)
+  const bar = useRef<HTMLDivElement>(null)
+  const q = fold(query.trim())
+  const rows = b.sections
+    .map((s, i) => ({ ...s, n: i + 1 }))
+    .filter((s) => !q || linesOf(s, mode).some((line) => includes(line, q)))
+  const intro = (mode !== 'si' && includes(b.idea, q)) || (mode !== 'en' && includes(b.ideaSi, q))
+  const jump = (n: number) => document.getElementById('topic-' + n)?.scrollIntoView()
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      if (Number.isInteger(start) && start >= 1 && start <= b.pages) jump(start)
-    })
+    if (!start) return
+    const frame = requestAnimationFrame(() => jump(start))
     return () => cancelAnimationFrame(frame)
-  }, [start, b.pages])
-
-  useEffect(() => {
-    const track = () => {
-      if (!sheets.current || !bar.current) return
-      const line = bar.current.offsetHeight + Math.min(120, window.innerHeight / 4)
-      const children = sheets.current.children
-      let lo = 0,
-        hi = children.length
-      while (lo + 1 < hi) {
-        const mid = Math.floor((lo + hi) / 2)
-        if (children[mid].getBoundingClientRect().top <= line) lo = mid
-        else hi = mid
-      }
-      setPage(lo + 1)
-    }
-    window.addEventListener('scroll', track, { passive: true })
-    window.addEventListener('resize', track)
-    return () => {
-      window.removeEventListener('scroll', track)
-      window.removeEventListener('resize', track)
-    }
-  }, [])
-
-  function resize(next: number) {
-    const sheet = sheets.current!.children[page - 1].getBoundingClientRect()
-    position.current = {
-      page,
-      fraction: Math.max(0, (bar.current!.offsetHeight - sheet.top) / sheet.height),
-    }
-    setZoom(next)
+  }, [start])
+  function search(value: string) {
+    setQuery(value)
+    if ((bar.current?.getBoundingClientRect().top ?? 1) <= 1) bar.current?.scrollIntoView()
   }
-  useLayoutEffect(() => {
-    if (!position.current || !sheets.current) return
-    const { page: n, fraction } = position.current
-    position.current = null
-    jump(n)
-    window.scrollBy(0, sheets.current.children[n - 1].getBoundingClientRect().height * fraction)
-  }, [zoom])
-
+  function switchLanguage(next: Mode) {
+    const bottom = bar.current?.getBoundingClientRect().bottom || 0
+    const active = Array.from(document.querySelectorAll('.note-topic')).find(
+      (el) => el.getBoundingClientRect().bottom > bottom,
+    )
+    changeMode(next)
+    if (q) search(query)
+    else if (active && active.getBoundingClientRect().top <= bottom + 22)
+      requestAnimationFrame(() => active.scrollIntoView())
+  }
+  const pair = (en: string, si: string) => (
+    <div className="note-pair">
+      {mode !== 'si' && (
+        <p lang="en">
+          <Highlight line={en} q={q} />
+        </p>
+      )}
+      {mode !== 'en' && (
+        <p lang="si">
+          <Highlight line={si} q={q} />
+        </p>
+      )}
+    </div>
+  )
   return (
-    <section className="wrap page note-reader">
-      <div className="between flex-wrap mb-5">
-        <Link className="link" to={'/subject/' + b.subject}>
-          <ArrowLeft size={17} />
-          {course.name}
-        </Link>
-        <Link className="link" to="/notes">
-          <BookOpen size={17} />
+    <div className="wrap page note-reader" data-mode={mode}>
+      <div className="between">
+        <Link className="link" to={'/notes' + (initial ? '?q=' + encodeURIComponent(initial) : '')}>
+          <ArrowLeft size={16} />
           {t(shortNotes)}
         </Link>
+        <Link className="link" to={'/subject/' + b.subject}>
+          {course?.name} <ArrowRight size={16} />
+        </Link>
       </div>
-      <small>{bookInfo(b, t)}</small>
-      <h1 lang="en">{b.title}</h1>
-      <p lang="si">{b.titleSi}</p>
-      <div className="book-idea">
-        <p lang="en">{b.idea}</p>
-        <p lang="si">{b.ideaSi}</p>
+      <div className="note-title">
+        <small>
+          {b.grade ? t('Grade') + ' ' + b.grade : 'O/L'} · {b.sections.length} {t('topics')}
+        </small>
+        {mode !== 'si' ? <h1 lang="en">{b.title}</h1> : <h1 lang="si">{b.titleSi}</h1>}
+        {mode === 'both' && <p lang="si">{b.titleSi}</p>}
       </div>
-      <div ref={bar} className="reading-bar" role="group" aria-label={t('Reading controls')}>
+      <div className="reading-bar" ref={bar} role="region" aria-label={t('Reading controls')}>
+        <Query value={query} set={search} />
         <Choice
           label={t('Jump to topic')}
-          value={String(chapter?.[0] || '')}
-          set={(v) => jump(+v || 1)}
           all="Jump to topic"
-          options={b.topics.map(([n, en, si]) => [
-            String(n),
-            n + ' · ' + (lang === 'si' ? si + ' · ' + en : en + ' · ' + si),
+          value=""
+          set={(value) => jump(Number(value))}
+          options={rows.map((s) => [
+            String(s.n),
+            s.n +
+              '. ' +
+              (mode === 'si' ? s.titleSi : mode === 'en' ? s.title : s.title + ' · ' + s.titleSi),
           ])}
         />
-        <div className="reading-buttons">
-          <button
-            className="icon"
-            disabled={page === 1}
-            onClick={() => jump(page - 1)}
-            aria-label={t('Previous page')}
-          >
-            <ChevronLeft />
-          </button>
-          <Choice
-            label={t('Page')}
-            value={String(page)}
-            set={(v) => jump(+v)}
-            options={numbers.map((n) => [String(n), String(n)])}
-          />
-          <span>/ {b.pages}</span>
-          <button
-            className="icon"
-            disabled={page === b.pages}
-            onClick={() => jump(page + 1)}
-            aria-label={t('Next page')}
-          >
-            <ChevronRight />
-          </button>
-        </div>
-        <div className="reading-buttons">
-          <button
-            className="icon"
-            disabled={zoom === 100}
-            onClick={() => resize(zoom - 50)}
-            aria-label={t('Zoom out')}
-          >
-            <Minus />
-          </button>
-          <button
-            className="reading-reset"
-            disabled={zoom === 100}
-            aria-label={t('Fit to width')}
-            onClick={() => resize(100)}
-          >
-            {zoom}%
-          </button>
-          <button
-            className="icon"
-            disabled={zoom === 300}
-            onClick={() => resize(zoom + 50)}
-            aria-label={t('Zoom in')}
-          >
-            <Plus />
-          </button>
+        <div role="group" aria-label={t('Language')} className="note-languages">
+          {(['both', 'en', 'si'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              lang={m === 'both' ? undefined : m}
+              aria-pressed={mode === m}
+              onClick={() => switchLanguage(m)}
+            >
+              {m === 'both' ? t('Both') : m === 'si' ? 'සිංහල' : 'English'}
+            </button>
+          ))}
         </div>
       </div>
-      <div
-        className="reading-sheets"
-        ref={sheets}
-        tabIndex={0}
-        role="region"
-        aria-label={b.title}
-        style={{ '--sheet-width': zoom + '%' } as React.CSSProperties}
-      >
-        {numbers.map((n) => (
-          <Sheet key={n} b={b} n={n} />
-        ))}
-      </div>
-      <div className="between mt-6 flex-wrap">
-        <button className="link" onClick={() => jump(1)}>
+      {q && (
+        <div className="between note-hits">
+          <small role="status">
+            {rows.length} / {b.sections.length} {t('topics')}
+            {intro ? ' · ' + t('Overview') : ''}
+          </small>
+          <button className="link" onClick={() => search('')}>
+            {t('Show all topics')}
+          </button>
+        </div>
+      )}
+      {intro && <aside className="note-intro">{pair(b.idea, b.ideaSi)}</aside>}
+      {rows.map((s) => (
+        <article className="note-topic" key={s.n} id={'topic-' + s.n}>
+          <div className="topic-name">
+            <span>{String(s.n).padStart(2, '0')}</span>
+            <h2>
+              {mode !== 'si' && (
+                <span lang="en">
+                  <Highlight line={s.title} q={q} />
+                </span>
+              )}
+              {mode !== 'en' && (
+                <span lang="si">
+                  <Highlight line={s.titleSi} q={q} />
+                </span>
+              )}
+            </h2>
+          </div>
+          {s.paragraphs.map(([en, si], i) => (
+            <div key={i}>{pair(en, si)}</div>
+          ))}
+        </article>
+      ))}
+      {!rows.length && !intro && (
+        <Empty
+          reset={() => {
+            changeMode('both')
+            search('')
+          }}
+        />
+      )}
+      <div className="note-source">
+        <small>
+          {t('Adapted study notes')} · {b.source}
+          {b.id === 'english-novels' ? ' · Nirmala Kaluarachchi' : ''}
+        </small>
+        <button className="link" onClick={() => window.scrollTo(0, 0)}>
+          <ArrowUp size={16} />
           {t('Back to top')}
         </button>
-        <NotesLink subject={b.subject} />
       </div>
-    </section>
+    </div>
   )
 }
