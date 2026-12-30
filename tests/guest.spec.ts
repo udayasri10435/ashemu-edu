@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { test, expect, type Page } from '@playwright/test'
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const visit = (page: Page, path: string) => page.goto('./#/' + path)
@@ -74,7 +75,9 @@ test('O/L mobile written work, bilingual card practice and targeted repeats', as
   await expect(dialog).toContainText('1 / 1')
   await expect(dialog).toContainText('A bag holds')
   await press('Show answer')
-  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await page.evaluate(() => document.fonts.ready.then(() => true))
+  const size = await dialog.evaluate((el) => ({ width: el.clientWidth, content: el.scrollWidth }))
+  expect(size.content, 'Mobile practice card width').toBeLessThanOrEqual(size.width)
   await press('I knew it')
   await press('Finish')
   await expect(page.locator('article textarea')).toHaveValue('4/7')
@@ -95,14 +98,19 @@ test('O/L workbook downloads match the bilingual library', async ({ page }) => {
   const book = await download
   expect(book.suggestedFilename()).toBe('science-workbook-11.pdf')
   expect(await book.failure()).toBeNull()
+  const downloaded = await readFile(await book.path())
+  expect(downloaded.subarray(0, 5).toString()).toBe('%PDF-')
   await visit(page, 'resources?subject=science')
   await page.getByRole('searchbox').fill('වැඩපොත')
   await expect(button(page, 'Preview')).toHaveCount(2)
   await page.getByRole('searchbox').fill('Grade 11 · Science workbook')
-  const pdf = page.waitForResponse((r) => r.url().includes('study/science-workbook-11.pdf'))
   await button(page, 'Preview').click()
-  expect((await pdf).headers()['content-type']).toContain('application/pdf')
-  await expect(page.getByTitle('PDF preview')).toBeVisible()
+  const preview = page.getByTitle('PDF preview')
+  await expect(preview).toBeVisible()
+  await expect(preview).toHaveAttribute('src', /study\/science-workbook-11\.pdf$/)
+  const pdf = await page.request.get((await preview.getAttribute('src'))!)
+  expect(pdf.headers()['content-type']).toContain('application/pdf')
+  expect((await pdf.body()).equals(downloaded)).toBe(true)
 })
 test('O/L practising a missed question preserves the submitted score', async ({ page }) => {
   await visit(page, 'exam/science-life')

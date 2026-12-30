@@ -933,9 +933,15 @@ body:has(dialog[open]) {
 dialog.wide {
   width: min(94%, 930px);
 }
-.recall {
+.recall,
+.recall .stack,
+.recall .grid {
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
+}
+.recall textarea,
+.article textarea {
+  min-width: 0;
 }
 .recall .between {
   flex-wrap: wrap;

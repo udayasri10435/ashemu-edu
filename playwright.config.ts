@@ -8,7 +8,7 @@ export default defineConfig({
   workers: 2,
   timeout: 35000,
   retries: 0,
-  reporter: 'line',
+  reporter: process.env.CI ? [['line'], ['github']] : 'line',
   use: {
     ...(!process.env.CI ? { channel: 'chrome' } : {}),
     baseURL: previewURL,
