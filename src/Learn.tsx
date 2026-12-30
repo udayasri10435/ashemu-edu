@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { chemistryPath, findChemistry } from './chemistry/model'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowRight, BookOpen, CheckCircle2, Download, ExternalLink, FileText, Eye } from 'lucide-react'
 import { useApp } from './store'
@@ -25,19 +26,20 @@ export function Catalogue({ mode }: { mode: string }) {
       (!grade ||
         bySubject(lessons, s.id).some((l) => l.grade === +grade) ||
         booksFor(s.id, grade).length > 0) &&
-      [
-        s.name,
-        subjectSi[s.id],
-        s.level,
-        s.stream,
-        ...booksFor(s.id, grade).map(bookText),
-        ...bySubject(lessons, s.id)
-          .filter((l) => !grade || l.grade === +grade)
-          .flatMap((x) => [x.title, units[x.id]?.titleSi]),
-      ]
-        .join(' ')
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
+      ((s.id === 'chem' && findChemistry(query, grade).length > 0) ||
+        [
+          s.name,
+          subjectSi[s.id],
+          s.level,
+          s.stream,
+          ...booksFor(s.id, grade).map(bookText),
+          ...bySubject(lessons, s.id)
+            .filter((l) => !grade || l.grade === +grade)
+            .flatMap((x) => [x.title, units[x.id]?.titleSi]),
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes(query.trim().toLowerCase())),
   )
   const title =
     mode === 'levels' ? 'Choose your level' : mode === 'learn' ? 'All subjects' : level + ' Education'
@@ -70,7 +72,15 @@ export function Catalogue({ mode }: { mode: string }) {
   return (
     <Page
       title={t(title)}
-      action={level !== 'A/L' && (!grade || +grade < 12) ? <NotesLink grade={grade} /> : undefined}
+      action={
+        level !== 'A/L' && (!grade || +grade < 12) ? (
+          <NotesLink grade={grade} />
+        ) : (
+          <Link className="link" to={chemistryPath(undefined, '', grade)}>
+            {t('A/L Chemistry')} <ArrowRight size={16} />
+          </Link>
+        )
+      }
       lead={t(
         level === 'A/L'
           ? 'Choose your stream and subject.'
@@ -122,7 +132,7 @@ export function Catalogue({ mode }: { mode: string }) {
       {list.length ? (
         <div className="cards">
           {list.map((s) => (
-            <SubjectCard key={s.id} s={s} grade={grade} />
+            <SubjectCard key={s.id} s={s} grade={grade} query={query} />
           ))}
         </div>
       ) : (
@@ -169,6 +179,16 @@ export function Subject() {
         </div>
       }
     >
+      {id === 'chem' && (
+        <div className="mb-6">
+          <RowLink
+            to={chemistryPath(undefined, '', grade)}
+            icon={<BookOpen />}
+            title={t('A/L Chemistry') + ' · ' + t('Short notes')}
+            sub={findChemistry('', grade).length + ' units · English & සිංහල'}
+          />
+        </div>
+      )}
       <div className="twocol">
         {subjectSi[id] ? (
           <Contents key={id} items={items} grade={grade} change={change} />
@@ -344,6 +364,14 @@ export function Library({ all = false }: { all?: boolean }) {
     )
     .sort((a, b) => b.year.localeCompare(a.year))
   const courseName = (id: string) => readingSubjects.find((x) => x.id === id)?.name || subject(id).name
+  const chemistryResult =
+    all &&
+    (!level || level === 'A/L') &&
+    (!sub || sub === 'chem') &&
+    !year &&
+    language !== 'Tamil' &&
+    (!type || type === 'Study notes' || type === 'Short notes') &&
+    findChemistry(query).length > 0
   const includeNotes =
     all &&
     (!level || level === 'O/L') &&
@@ -448,12 +476,27 @@ export function Library({ all = false }: { all?: boolean }) {
         />
       </div>
       <div className="between mb-5">
-        <small>{list.length + notes.length} resources</small>
+        <small>{list.length + notes.length + Number(chemistryResult)} resources</small>
         <button className="link" onClick={reset}>
           {t('Reset filters')}
         </button>
       </div>
       <SearchStatus state={index} />
+      {chemistryResult && (
+        <div className="mb-6">
+          <RowLink
+            to={chemistryPath(
+              undefined,
+              query,
+              '',
+              language === 'English' ? 'en' : language === 'Sinhala' ? 'si' : 'both',
+            )}
+            icon={<BookOpen />}
+            title={t('A/L Chemistry') + ' · ' + t('Short notes')}
+            sub="Grades 12–13 · English & සිංහල"
+          />
+        </div>
+      )}
       {notes.length > 0 && (
         <div className="book-grid mb-6">
           {notes.map((b) => (
@@ -503,7 +546,7 @@ export function Library({ all = false }: { all?: boolean }) {
           {t('Show more')}
         </button>
       )}
-      {!list.length && !notes.length && <Empty reset={reset} />}
+      {!list.length && !notes.length && !chemistryResult && <Empty reset={reset} />}
       <p className="note mt-6">
         Ministry PDFs open at the source. Use your browser’s download control to save a copy. For other
         years or unavailable previews, visit{' '}

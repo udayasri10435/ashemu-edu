@@ -188,9 +188,14 @@ export function NotesLibrary({ only }: { only?: Subject }) {
         only ? (
           <NotesLink />
         ) : (
-          <Link className="link" to="/ol">
-            {t('O/L Education')} <ArrowRight size={16} />
-          </Link>
+          <div className="buttons">
+            <Link className="link" to="/chemistry">
+              {t('A/L Chemistry')} <ArrowRight size={16} />
+            </Link>
+            <Link className="link" to="/ol">
+              {t('O/L Education')} <ArrowRight size={16} />
+            </Link>
+          </div>
         )
       }
     >

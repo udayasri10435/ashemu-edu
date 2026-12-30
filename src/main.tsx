@@ -9,6 +9,7 @@ import { asset } from './ui'
 import { Home } from './Home'
 import { Catalogue, Subject, Lesson, Library } from './Learn'
 import { NotesLibrary, NoteReader } from './Notes'
+import { Chemistry } from './chemistry/Chemistry'
 import { ExamList, TakeExam, Review } from './Exam'
 import { Auth, About, Contact, Tutor } from './Services'
 import './style.css'
@@ -30,6 +31,7 @@ const education = [
 ]
 const resources = [
   ['O/L Short Notes', '/notes'],
+  ['A/L Chemistry', '/chemistry'],
   ['Study Resources', '/resources'],
   ['Dashboard', '/dashboard'],
   ['Study Planner', '/planner'],
@@ -245,6 +247,7 @@ function App() {
                     ))}
                     <Route path="/subject/:id" element={<Subject />} />
                     <Route path="/notes" element={<NotesLibrary />} />
+                    <Route path="/chemistry/:unit?" element={<Chemistry />} />
                     <Route path="/notes/:id" element={<NoteReader />} />
                     <Route path="/lesson/:id" element={<Lesson />} />
                     <Route path="/papers" element={<Library />} />

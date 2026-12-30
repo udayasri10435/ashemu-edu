@@ -436,7 +436,7 @@ course(
   'chem',
   'Chemistry',
   'Science',
-  'Link atomic structure, quantities and chemical change.',
+  'රසායන විද්‍යාව · 14 units in English and Sinhala with worked examples and practice.',
   [
     'Amount of substance',
     'The amount in moles is mass in grams divided by molar mass in grams per mole. Keep units consistent.',

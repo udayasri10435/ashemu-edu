@@ -1504,3 +1504,85 @@ html[lang='ta'] .hero h1 {
     width: 48px;
   }
 }
+
+.chem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 425px), 1fr));
+  gap: 14px;
+}
+.chem-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.chem-link h3 {
+  font-size: 16px;
+  line-height: 1.55;
+}
+.chem-link h3 + h3 {
+  font-size: 15px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+.chem-link small {
+  display: block;
+  margin-top: 6px;
+}
+.chem-link svg,
+.chem-code {
+  color: var(--blue);
+}
+.chem-code {
+  font-size: 14px;
+  font-weight: 650;
+}
+.chem-read {
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.chem-read .unit-text {
+  border: 0;
+  padding-top: 10px;
+}
+.chem-read .unit-text h3 {
+  font-size: 18px;
+  line-height: 1.6;
+}
+.chem-read .unit-text:not(.both) {
+  max-width: 76ch;
+}
+.chem-example {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  background: #f0f6ff;
+  color: #183f78;
+  padding: 14px 18px;
+  font-weight: 550;
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.chem-example span {
+  min-width: 0;
+}
+.chem-read summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--blue);
+  margin-top: 14px;
+}
+.chem-read section {
+  scroll-margin-top: 105px;
+}
+.chem-read select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
