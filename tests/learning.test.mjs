@@ -261,3 +261,60 @@ test('O/L web notes have searchable bilingual paragraphs in every subject and to
     ),
   )
 })
+
+test('Full notes preserve all 1,150 source positions as searchable bilingual text', async () => {
+  const { books, fold } = await import('../src/ol/notes.ts')
+  let count = 0,
+    blank = 0
+  for (const book of books) {
+    const pages = JSON.parse(
+      await readFile(new URL('../src/ol/pages/' + book.id + '.json', import.meta.url), 'utf8'),
+    )
+    assert.equal(pages.length, book.pages, book.id)
+    count += pages.length
+    for (const [idx, { kind, pairs }] of pages.entries()) {
+      const key = book.id + ' ' + (idx + 1)
+      assert.ok(['front', 'text', 'blank', 'scan', 'partial'].includes(kind), key)
+      if (kind === 'blank') {
+        blank++
+        assert.equal(book.source, 'Sinhala-Literature-Vichara-Short-Note.pdf')
+        assert.equal(idx, 1)
+        assert.deepEqual(pairs, [])
+        continue
+      }
+      assert.ok(pairs.length, key)
+      for (const pair of pairs) {
+        assert.equal(pair.length, 2, key)
+        for (const text of pair) {
+          assert.equal(typeof text, 'string')
+          assert.ok(text.trim(), key)
+          assert.doesNotMatch(
+            text,
+            /<(?:img|embed|iframe|script|object)\b|data:image|\.pdf\b|\uFFFD|⁇|\b(?:jehovah|elderman)\b|the following pages link to|I'm not going to lie/i,
+            key,
+          )
+        }
+      }
+      assert.match(pairs.map((p) => p[0]).join(' '), /[a-z]/i, key)
+      assert.match(pairs.map((p) => p[1]).join(' '), /[අ-ෆ]/, key)
+    }
+    if (book.id === 'ict') {
+      for (const side of [0, 1])
+        assert.ok(pages[23].pairs.some((p) => p[side].includes('¬(A + B) = ¬A · ¬B')))
+    }
+    if (book.id === 'science-revision') {
+      for (const n of [9, 23])
+        for (const side of [0, 1])
+          assert.ok(pages[n].pairs.some((p) => p[side].includes('1/R = 1/R₁ + 1/R₂ + 1/R₃')))
+    }
+    if (book.id === 'maths-formulas') {
+      assert.equal(
+        pages.flatMap((p) => p.pairs).filter(([line]) => line.startsWith('Theorem ')).length,
+        42,
+      )
+      assert.ok(fold(pages[19].pairs.at(-1)[1]).includes(fold('ප්‍රමේයය අංක 42')))
+    }
+  }
+  assert.equal(count, 1150)
+  assert.equal(blank, 1)
+})

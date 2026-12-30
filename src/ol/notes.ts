@@ -633,6 +633,7 @@ export const fold = (s: string) =>
     .normalize()
     .toLowerCase()
     .replace(/[\u200c\u200d]/g, '')
+    .replace(/\s/g, ' ')
 const index = new Map(books.map((b) => [b.id, fold(bookText(b))]))
 export function matchesBook(b: Book, course: string, query: string, language = '') {
   const key = fold(query.trim())

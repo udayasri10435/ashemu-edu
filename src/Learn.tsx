@@ -9,7 +9,8 @@ import { api } from './api'
 import { units, subjectSi } from './ol/index'
 import { Contents, Geometry, Reading, LessonNav } from './OLStudy'
 import { books, booksFor, bookText, matchesBook, readingSubjects } from './ol/notes'
-import { BookCard, NotesLibrary, NotesLink } from './Notes'
+import { usePageIndex } from './ol/pageSearch'
+import { BookCard, NotesLibrary, NotesLink, SearchStatus } from './Notes'
 export function Catalogue({ mode }: { mode: string }) {
   const { t, subjects: courses, lessons } = useApp()
   const subjects = [...courses, ...readingSubjects]
@@ -343,15 +344,21 @@ export function Library({ all = false }: { all?: boolean }) {
     )
     .sort((a, b) => b.year.localeCompare(a.year))
   const courseName = (id: string) => readingSubjects.find((x) => x.id === id)?.name || subject(id).name
-  const notes =
+  const includeNotes =
     all &&
     (!level || level === 'O/L') &&
     !year &&
     (type === 'Short notes' || ((!type || type === 'Study notes') && (sub || query.trim())))
-      ? books.filter(
-          (b) => (!sub || b.subject === sub) && matchesBook(b, courseName(b.subject), query, language),
-        )
-      : []
+  const index = usePageIndex(
+    includeNotes && (!language || language === 'English' || language === 'Sinhala') ? query : '',
+  )
+  const notes = includeNotes
+    ? books.filter(
+        (b) =>
+          (!sub || b.subject === sub) &&
+          (!!index.hits[b.id] || matchesBook(b, courseName(b.subject), query, language)),
+      )
+    : []
   function reset() {
     choose('')
     setYear('')
@@ -446,10 +453,17 @@ export function Library({ all = false }: { all?: boolean }) {
           {t('Reset filters')}
         </button>
       </div>
+      <SearchStatus state={index} />
       {notes.length > 0 && (
         <div className="book-grid mb-6">
           {notes.map((b) => (
-            <BookCard key={b.id} b={b} query={query} subject={courseName(b.subject)} />
+            <BookCard
+              key={b.id}
+              b={b}
+              query={query}
+              hits={index.hits[b.id]}
+              subject={courseName(b.subject)}
+            />
           ))}
         </div>
       )}
