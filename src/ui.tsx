@@ -19,7 +19,7 @@ import {
 import { useApp } from './store'
 import type { Subject } from './core'
 import { booksFor } from './ol/notes'
-import { chemistryPath, findChemistry } from './chemistry/model'
+import { chemistryPath, findChemistry, matchesChemistry } from './chemistry/model'
 export const asset = (name: string) => import.meta.env.BASE_URL + name
 export function Page({
   title,
@@ -201,7 +201,7 @@ export function SubjectCard({
     <Link
       className="panel interactive course"
       to={
-        s.id === 'chem' && query.trim() && findChemistry(query, grade).length
+        s.id === 'chem' && query.trim() && matchesChemistry(query, grade)
           ? chemistryPath(undefined, query, grade)
           : '/subject/' + s.id + (grade ? '?grade=' + grade : '')
       }

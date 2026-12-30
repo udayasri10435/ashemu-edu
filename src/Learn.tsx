@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { chemistryPath, findChemistry } from './chemistry/model'
+import { chemistryPath, findChemistry, matchesChemistry, findBooks } from './chemistry/model'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowRight, BookOpen, CheckCircle2, Download, ExternalLink, FileText, Eye } from 'lucide-react'
 import { useApp } from './store'
@@ -24,9 +24,10 @@ export function Catalogue({ mode }: { mode: string }) {
       (!level || s.level === level) &&
       (!stream || s.stream === stream) &&
       (!grade ||
+        (s.id === 'chem' && findBooks('', grade).length > 0) ||
         bySubject(lessons, s.id).some((l) => l.grade === +grade) ||
         booksFor(s.id, grade).length > 0) &&
-      ((s.id === 'chem' && findChemistry(query, grade).length > 0) ||
+      ((s.id === 'chem' && matchesChemistry(query, grade)) ||
         [
           s.name,
           subjectSi[s.id],
@@ -185,7 +186,12 @@ export function Subject() {
             to={chemistryPath(undefined, '', grade)}
             icon={<BookOpen />}
             title={t('A/L Chemistry') + ' · ' + t('Short notes')}
-            sub={findChemistry('', grade).length + ' units · English & සිංහල'}
+            sub={
+              findChemistry('', grade).length +
+              ' units · ' +
+              findBooks('', grade).length +
+              ' study books · English & සිංහල'
+            }
           />
         </div>
       )}
@@ -371,7 +377,7 @@ export function Library({ all = false }: { all?: boolean }) {
     !year &&
     language !== 'Tamil' &&
     (!type || type === 'Study notes' || type === 'Short notes') &&
-    findChemistry(query).length > 0
+    matchesChemistry(query)
   const includeNotes =
     all &&
     (!level || level === 'O/L') &&

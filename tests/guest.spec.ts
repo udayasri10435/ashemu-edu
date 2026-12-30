@@ -460,3 +460,54 @@ test('A/L Chemistry search, bilingual text, mobile reading and worked answers', 
   await expect(page.locator('article')).toContainText('H₂SO₄')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 })
+
+test('A/L Chemistry study books support page search, formulas and Sinhala on mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  const documents: string[] = []
+  page.on('request', (r) => {
+    if (/\.pdf(?:[?#]|$)/i.test(r.url())) documents.push(r.url())
+  })
+  await visit(page, 'chemistry')
+  const open = page.getByRole('link', { name: /Chemistry study books/ })
+  const search = page.getByRole('searchbox')
+  const books = page.locator('.book-link')
+  await expect(open).toContainText('21 books · 395 pages')
+  await search.fill('චැඩ්වික්')
+  await open.click()
+  await books.filter({ hasText: 'Atomic structure' }).click()
+  const note = page.locator('#chem-page-10')
+  await expect(note).toContainText('Chadwick')
+  await expect(note.locator('mark').first()).toHaveText('චැඩ්වික්')
+  await button(page, 'Show all pages').click()
+  await expect(page.locator('article section')).toHaveCount(34)
+  await page.getByLabel('Jump to page').selectOption('34')
+  await expect(page.locator('#chem-page-34')).toBeFocused()
+  await button(page, 'සිංහල').click()
+  await expect(page.locator('article [lang="si"]')).toHaveCount(34)
+  await expect(page.locator('article [lang="en"]')).toHaveCount(0)
+  await expect(
+    page.locator('article img,article iframe,article object,article a[download],article canvas'),
+  ).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  await visit(page, 'chemistry/books')
+  await expect(books).toHaveCount(21)
+  await page.getByLabel('Grade', { exact: true }).selectOption('13')
+  await expect(books).toHaveCount(7)
+  await search.fill('CuSO4')
+  await books.filter({ hasText: 'Electrochemistry' }).click()
+  await expect(page.locator('#chem-page-9 mark').first()).toHaveText('CuSO₄')
+  await visit(page, 'chemistry/books?book=12')
+  await expect(page.locator('#chem-page-3 .chem-example span').first()).toHaveText(
+    'Cl• + CH₄ → HCl + CH₃•',
+  )
+  await visit(page, 'chemistry/12')
+  await open.click()
+  await expect(books).toHaveCount(4)
+  await page.getByRole('link', { name: 'All books' }).click()
+  await books.last().click()
+  await expect(page.locator('#chem-page-14')).toContainText('catalytic converter')
+  await expect(page.locator('#chem-page-14')).toContainText('උත්ප්‍රේරක පරිවර්තකය')
+  expect(documents).toEqual([])
+})

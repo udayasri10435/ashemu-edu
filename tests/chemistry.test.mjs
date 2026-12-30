@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { chemistry } from '../src/chemistry/content.ts'
-import { findChemistry, chemistryPath } from '../src/chemistry/model.ts'
+import { findBooks, matchesChemistry, findChemistry, chemistryPath } from '../src/chemistry/model.ts'
 
 test('NIE Chemistry units have bilingual explanations, examples and a review for both grades', () => {
   const counts = [5, 3, 3, 5, 4, 6, 4, 7, 6, 3, 5, 7, 4, 8]
@@ -46,4 +46,32 @@ test('Chemistry search supports both scripts, grade, formulae, review text and c
   assert.ok(findChemistry('0.635 g')[0].review)
   assert.equal(findChemistry('not_found').length, 0)
   assert.equal(chemistryPath(12, 'OH- & pH', '13', 'si'), '/chemistry/12?q=OH-+%26+pH&grade=13&lang=si')
+})
+
+test('All 395 chemistry page numbers have distinct bilingual text and searchable equations', () => {
+  const catalog = findBooks()
+  assert.deepEqual(
+    catalog.map((r) => r.pages.length),
+    [34, 18, 6, 17, 12, 15, 37, 24, 24, 5, 16, 28, 18, 20, 19, 23, 30, 8, 12, 15, 14],
+  )
+  const pages = catalog.flatMap((r) => r.pages)
+  assert.equal(new Set(pages.map((p) => p.body[0])).size, 395)
+  assert.equal(new Set(pages.map((p) => p.body[1])).size, 395)
+  for (const { book, pages } of catalog) {
+    pages.forEach(({ body, number }, i) => {
+      assert.equal(number, i + 1)
+      assert.match(body[0], /[A-Za-z]/)
+      assert.match(body[1], /[\u0d80-\u0dff]/)
+      assert.doesNotMatch(body.join(' '), /\.pdf|<img|�|CamScanner|https?:/i)
+      for (const text of body.slice(0, 2))
+        assert.ok(
+          findBooks(text).some((r) => r.book === book && r.pages.some((p) => p.number === number)),
+        )
+    })
+  }
+  assert.equal(findBooks('Chadwick', '12')[0].pages[0].number, 10)
+  assert.equal(findBooks('චැඩ්වික්', '13').length, 0)
+  assert.ok(matchesChemistry('1.675 × 10-27'))
+  assert.ok(findBooks('CuSO4').length)
+  assert.equal(findBooks('', '13').length, 7)
 })
