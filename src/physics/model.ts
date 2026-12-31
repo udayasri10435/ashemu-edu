@@ -1,4 +1,5 @@
 import { books } from './books.ts'
+import { pageNotes } from './pages.ts'
 import { formulaKey, normalize } from '../studySearch.ts'
 
 type Pair = [english: string, sinhala: string]
@@ -22,6 +23,15 @@ export const physics = books.map(({ notes, ...book }, i) => ({
     examples,
     search: normalize([...title, ...text, examples].join(' ')),
     formula: formulaKey(examples),
+    details: (pageNotes[book.id] || [])
+      .slice(n ? notes[n - 1][0] : 0, end)
+      .map(([en, si, equations = ''], j) => ({
+        page: (n ? notes[n - 1][0] : 0) + j + 1,
+        text: [en, si],
+        equations,
+        search: normalize([en, si, equations].join(' ')),
+        formula: formulaKey(equations),
+      })),
   })),
 }))
 
@@ -36,11 +46,19 @@ export function findPhysics(query = '', grade = '', id = '') {
     const whole = !term || subject.includes(term) || book.name.includes(term)
     const sections = whole
       ? book.sections
-      : book.sections.filter((s) =>
-          page
-            ? s.start <= Number(page[1]) && s.end >= Number(page[1])
-            : s.search.includes(term) || (formula && s.formula.includes(formula)),
-        )
+      : book.sections.flatMap((s) => {
+          if (page) {
+            const target = Number(page[1])
+            return s.start <= target && target <= s.end
+              ? [{ ...s, details: s.details.filter((d) => d.page === target) }]
+              : []
+          }
+          if (s.search.includes(term) || (formula && s.formula.includes(formula))) return [s]
+          const details = s.details.filter(
+            (d) => d.search.includes(term) || (formula && d.formula.includes(formula)),
+          )
+          return details.length ? [{ ...s, details }] : []
+        })
     return sections.length ? [{ book, sections }] : []
   })
 }

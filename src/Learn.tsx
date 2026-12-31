@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { Navigate } from 'react-router-dom'
+import { agriculture, findPapers, questionnaires } from './questionnaires/model'
+import { PaperLinks } from './questionnaires/PaperLinks'
 import { physicsPath, findPhysics } from './physics/model'
 import { chemistryPath, findChemistry, matchesChemistry, findBooks } from './chemistry/model'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -15,7 +18,7 @@ import { usePageIndex } from './ol/pageSearch'
 import { BookCard, NotesLibrary, NotesLink, SearchStatus } from './Notes'
 export function Catalogue({ mode }: { mode: string }) {
   const { t, subjects: courses, lessons } = useApp()
-  const subjects = [...courses, ...readingSubjects]
+  const subjects = [...courses, agriculture, ...readingSubjects]
   const [level, setLevel] = useState(mode === 'ol' ? 'O/L' : mode === 'al' ? 'A/L' : ''),
     [stream, setStream] = useState(''),
     [grade, setGrade] = useState(''),
@@ -25,6 +28,7 @@ export function Catalogue({ mode }: { mode: string }) {
       (!level || s.level === level) &&
       (!stream || s.stream === stream) &&
       (!grade ||
+        (s.id === 'agri' && +grade >= 12) ||
         (s.id === 'chem' && findBooks('', grade).length > 0) ||
         (s.id === 'physics' && findPhysics('', grade).length > 0) ||
         bySubject(lessons, s.id).some((l) => l.grade === +grade) ||
@@ -33,6 +37,7 @@ export function Catalogue({ mode }: { mode: string }) {
         (s.id === 'physics' && findPhysics(query, grade).length > 0) ||
         [
           s.name,
+          s.id === 'agri' ? 'Agriculture කෘෂි විද්‍යාව' : '',
           subjectSi[s.id],
           s.level,
           s.stream,
@@ -172,6 +177,7 @@ export function Subject() {
     { t, subjects, lessons, p, exams } = useApp()
   const [grade, change] = useState(params.get('grade') || '')
   const reading = readingSubjects.find((x) => x.id === id)
+  if (id === 'agri') return <Navigate replace to="/questionnaires/agri" />
   if (reading) return <NotesLibrary only={reading} />
   const s = subjects.find((x) => x.id === id)
   if (!s) return <Empty />
@@ -191,6 +197,7 @@ export function Subject() {
         </div>
       }
     >
+      {id === 'chem' && <PaperLinks items={findPapers({ sub: id })} />}
       {id === 'physics' && (
         <div className="mb-6">
           <RowLink
@@ -391,6 +398,7 @@ export function Library({ all = false }: { all?: boolean }) {
     )
     .sort((a, b) => b.year.localeCompare(a.year))
   const courseName = (id: string) => readingSubjects.find((x) => x.id === id)?.name || subject(id).name
+  const interactive = findPapers({ sub, level, year, language, type, query })
   const showALNotes =
     all &&
     (!level || level === 'A/L') &&
@@ -470,14 +478,21 @@ export function Library({ all = false }: { all?: boolean }) {
           all
           value={sub}
           set={choose}
-          items={[...subjects, ...(all ? readingSubjects : [])].filter(
+          items={[...subjects, agriculture, ...(all ? readingSubjects : [])].filter(
             (s) => !level || s.level === level,
           )}
         />
         <Choice
           label="Year"
           all="All years"
-          options={[...new Set(papers.map((x) => x.year).filter(Boolean))].sort().reverse()}
+          options={[
+            ...new Set([
+              ...papers.map((x) => x.year).filter(Boolean),
+              ...questionnaires.map((x) => String(x.year)),
+            ]),
+          ]
+            .sort()
+            .reverse()}
           value={year}
           set={setYear}
         />
@@ -504,13 +519,19 @@ export function Library({ all = false }: { all?: boolean }) {
       </div>
       <div className="between mb-5">
         <small>
-          {list.length + notes.length + Number(chemistryResult) + Number(physicsResult)} resources
+          {list.length +
+            interactive.length +
+            notes.length +
+            Number(chemistryResult) +
+            Number(physicsResult)}{' '}
+          resources
         </small>
         <button className="link" onClick={reset}>
           {t('Reset filters')}
         </button>
       </div>
       <SearchStatus state={index} />
+      <PaperLinks items={interactive} />
       {physicsResult && (
         <div className="mb-6">
           <RowLink
@@ -590,7 +611,9 @@ export function Library({ all = false }: { all?: boolean }) {
           {t('Show more')}
         </button>
       )}
-      {!list.length && !notes.length && !chemistryResult && !physicsResult && <Empty reset={reset} />}
+      {!list.length && !interactive.length && !notes.length && !chemistryResult && !physicsResult && (
+        <Empty reset={reset} />
+      )}
       <p className="note mt-6">
         Ministry PDFs open at the source. Use your browser’s download control to save a copy. For other
         years or unavailable previews, visit{' '}

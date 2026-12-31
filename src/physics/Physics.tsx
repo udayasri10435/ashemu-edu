@@ -146,6 +146,28 @@ export default function Physics() {
                   </span>
                 ))}
               </div>
+              {s.details.map((d) => (
+                <div
+                  key={d.page}
+                  data-page={d.page}
+                  className="mt-5 border-t border-slate-200 pt-4 wrap-anywhere"
+                >
+                  <Link className="link mb-3" to={physicsPath(active.id, '#' + d.page, grade, mode)}>
+                    {si ? 'පිටුව ' : 'Page '}
+                    {d.page}
+                  </Link>
+                  <Columns body={d.text} mode={mode} query={query} />
+                  {d.equations && (
+                    <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 font-medium">
+                      {d.equations.split(' • ').map((line) => (
+                        <span key={line}>
+                          <Highlight text={line} query={query} />
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
             </section>
           ))}
           <nav className="between lesson-nav">

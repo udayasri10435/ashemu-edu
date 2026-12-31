@@ -14,6 +14,7 @@ import { ExamList, TakeExam, Review } from './Exam'
 import { Auth, About, Contact, Tutor } from './Services'
 import './style.css'
 const Physics = lazy(() => import('./physics/Physics'))
+const Questionnaires = lazy(() => import('./questionnaires/Questionnaires'))
 const Admin = lazy(() => import('./Admin'))
 const Dashboard = lazy(() => import('./Dashboard'))
 const Planner = lazy(() => import('./Planner'))
@@ -34,6 +35,7 @@ const resources = [
   ['O/L Short Notes', '/notes'],
   ['A/L Chemistry', '/chemistry'],
   ['A/L Physics', '/physics'],
+  ['A/L past papers', '/questionnaires'],
   ['Study Resources', '/resources'],
   ['Dashboard', '/dashboard'],
   ['Study Planner', '/planner'],
@@ -257,6 +259,7 @@ function App() {
                     <Route path="/notes/:id" element={<NoteReader />} />
                     <Route path="/lesson/:id" element={<Lesson />} />
                     <Route path="/papers" element={<Library />} />
+                    <Route path="/questionnaires/:course?/:year?" element={<Questionnaires />} />
                     <Route path="/resources" element={<Library all />} />
                     <Route path="/exams" element={<ExamList />} />
                     <Route path="/exam/:id" element={<TakeExam />} />

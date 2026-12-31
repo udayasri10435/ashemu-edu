@@ -5,6 +5,8 @@ import { useApp } from './store'
 import { api } from './api'
 import { units, subjectSi, olExams } from './ol/index'
 import { CardPractice } from './CardPractice'
+import { agriculture, findPapers } from './questionnaires/model'
+import { PaperLinks } from './questionnaires/PaperLinks'
 import { Page, Query, SubjectChoice, Choice, Modal, Empty, SubjectIcon } from './ui'
 import { dateText, score, seconds, manual, maxMarks, id as uuid, type Result, type Draft } from './core'
 
@@ -15,6 +17,7 @@ export function ExamList() {
     [level, change] = useState(''),
     [query, search] = useState(''),
     [limit, more] = useState(12)
+  const interactive = findPapers({ sub, level, query })
   const choices = exams
     .filter(
       (e) =>
@@ -47,9 +50,10 @@ export function ExamList() {
           all
           value={sub}
           set={set}
-          items={subjects.filter((s) => !level || s.level === level)}
+          items={[...subjects, agriculture].filter((s) => !level || s.level === level)}
         />
       </div>
+      <PaperLinks items={interactive} />
       <div className="cards">
         {choices.slice(0, limit).map((e) => (
           <Link className="panel interactive course" key={e.id} to={'/exam/' + e.id}>
@@ -69,7 +73,7 @@ export function ExamList() {
           </Link>
         ))}
       </div>
-      {!choices.length && (
+      {!choices.length && !interactive.length && (
         <Empty
           reset={() => {
             search('')

@@ -15,6 +15,7 @@ import {
   Monitor,
   NotebookText,
   Search,
+  Sprout,
   X,
 } from 'lucide-react'
 import { useApp } from './store'
@@ -177,6 +178,7 @@ const icons: Record<string, typeof Calculator> = {
   combined: Calculator,
   chem: FlaskConical,
   alict: Monitor,
+  agri: Sprout,
 }
 export function SubjectIcon({ id }: { id: string }) {
   const Icon = icons[id] || NotebookText
@@ -223,7 +225,11 @@ export function SubjectCard({
         <p>{s.intro}</p>
       </div>
       <span className="link mt-auto">
-        {[count && count + ' ' + t('Lessons'), notes && notes + ' ' + t('Short notes')]
+        {[
+          count && count + ' ' + t('Lessons'),
+          notes && notes + ' ' + t('Short notes'),
+          s.id === 'agri' && t('Past Papers'),
+        ]
           .filter(Boolean)
           .join(' · ')}{' '}
         <ArrowRight size={16} />

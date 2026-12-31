@@ -2,6 +2,27 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { physics, findPhysics, physicsPath } from '../src/physics/model.ts'
 
+test('Individual page explanations can be found by number, formula and either language', () => {
+  for (const [id, count] of [
+    ['measurement', 12],
+    ['electric-fields', 51],
+  ]) {
+    for (let n = 1; n <= count; n++) {
+      const details = findPhysics('#' + n, '', id)[0].sections[0].details
+      assert.equal(details.length, 1)
+      assert.equal(details[0].page, n)
+      assert.match(details[0].text[0], /[a-z]/i)
+      assert.match(details[0].text[1], /[\u0d80-\u0dff]/)
+    }
+  }
+  for (const query of ['eight identical cubes', 'ඝනක අටක්', 'Φ=q/(8ε₀)'])
+    assert.ok(
+      findPhysics(query, '', 'electric-fields').some((m) =>
+        m.sections.some((s) => s.details.some((d) => d.page === 34)),
+      ),
+    )
+})
+
 test('All eleven Physics books have continuous, bilingual topic ranges', () => {
   const pages = {
     measurement: 12,
