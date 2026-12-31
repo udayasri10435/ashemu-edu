@@ -123,13 +123,40 @@ export const books: PhysicsBook[] = [
     title: ['Mechanics 2 · Forces and energy', 'යාන්ත්‍ර විද්‍යාව 2 · බල හා ශක්තිය'],
     notes: [
       [
+        3,
+        ['Gravitational mass and weight', 'ගුරුත්වාකර්ෂණ ස්කන්ධය හා බර'],
+        [
+          'Gravitational mass determines the gravitational attraction between two bodies at a given distance. Compare weights at the same place to compare masses. Moving an object to a place with a different gravitational field changes its weight while the mass stays the same. Report mass in kilograms and weight in newtons.',
+          'නියත දුරකින් ඇති වස්තු දෙකක් අතර ගුරුත්වාකර්ෂණ බලය ඒවායේ ගුරුත්වාකර්ෂණ ස්කන්ධ මත රඳා පවතී. ස්කන්ධ සැසඳීමට එකම ස්ථානයේදී බර සසඳන්න. ගුරුත්වාකර්ෂණ ක්ෂේත්‍ර තීව්‍රතාව වෙනස් ස්ථානයකට වස්තුව ගෙන ගිය විට බර වෙනස් වුවත් ස්කන්ධය නියතය. ස්කන්ධය කිලෝග්‍රෑම්වලින් ද බර නිව්ටන්වලින් ද දක්වන්න.',
+        ],
+        'F = Gm₁m₂/r² • W = mg • W₁/W₂ = m₁/m₂',
+      ],
+      [
+        4,
+        ['Inertial mass', 'අවස්ථිතික ස්කන්ධය'],
+        [
+          'Inertia is the tendency of an object to retain its state of rest or uniform straight-line motion. Its inertial mass measures the resistance to acceleration. Apply the same resultant force to two bodies. The one that accelerates less has the greater inertial mass.',
+          'වස්තුවක් තම නිශ්චලතාව හෝ ඒකාකාර සරල රේඛීය චලිතය පවත්වා ගැනීමට දක්වන නැඹුරුව අවස්ථිතියයි. ත්වරණයක් ඇති කිරීමට දක්වන ප්‍රතිරෝධය අවස්ථිතික ස්කන්ධයෙන් මැනේ. වස්තු දෙකකට එකම සම්ප්‍රයුක්ත බලය යොදන්න. අඩු ත්වරණයක් ලබන වස්තුවේ අවස්ථිතික ස්කන්ධය වැඩිය.',
+        ],
+        'm = F/a • F = m₁a₁ = m₂a₂ ⇒ m₁/m₂ = a₂/a₁',
+      ],
+      [
+        5,
+        ['Calibrating an inertia balance', 'අවස්ථිති තුලාවක් ක්‍රමාංකනය කිරීම'],
+        [
+          'Clamp one end of the flexible strips to the bench. Fix known masses in turn to the free platform, displace it sideways by a small distance and release it. Time 20 complete oscillations to reduce timing error. Plot the square of the period against added mass. For an unknown load, measure its period and read its mass from the calibration line. A nonzero intercept accounts for the effective mass of the platform.',
+          'නම්‍යශීලී පටිවල එක් කෙළවරක් මේසයට තදින් සවි කරන්න. නිදහස් කෙළවරේ තැටියට දන්නා ස්කන්ධ එක බැගින් සවි කර තැටිය පැත්තකට මඳක් ඇද අතහරින්න. කාල මිනුමේ දෝෂය අඩු කිරීමට සම්පූර්ණ දෝලන 20 ක කාලය මනින්න. එකතු කළ ස්කන්ධයට එරෙහිව ආවර්ත කාලයේ වර්ගය ප්‍රස්තාරගත කරන්න. නොදන්නා ස්කන්ධයකටත් එලෙස ආවර්ත කාලය මැන ප්‍රස්තාරයෙන් ස්කන්ධය කියවන්න. අන්තඃඛණ්ඩය ශූන්‍ය නොවේ නම් තැටියේ සඵල ස්කන්ධය සලකන්න.',
+        ],
+        'T = t₂₀/20 • T² = (4π²/k)(m + m₀) • m = kT²/(4π²) − m₀',
+      ],
+      [
         6,
         ['Inertia and Newton’s first law', 'අවස්ථිතිය හා නිව්ටන්ගේ පළමු නියමය'],
         [
-          'In an inertial frame zero net force leaves velocity unchanged. A trolley on a smooth track keeps moving after the push stops. At fixed mass a graph of acceleration against resultant force passes through the origin.',
-          'අවස්ථිතික රාමුවක සම්ප්‍රයුක්ත බලය ශූන්‍ය නම් ප්‍රවේගය වෙනස් නොවේ. සුමට පථයක කරත්තය තල්ලු කිරීම නැවැත්වූ පසුවත් චලනය වේ. ස්කන්ධය නියත විට ත්වරණය බලයට සමානුපාතිකය.',
+          'In an inertial frame zero net force leaves velocity unchanged. A trolley on a smooth track keeps moving after the push stops. At fixed mass a graph of acceleration against resultant force passes through the origin. In Galileo’s two-incline experiment, a rolling ball tends to regain its release height. Reducing the second slope increases the distance needed to reach that height. A frictionless horizontal track is the limiting case. The ball continues with constant momentum.',
+          'අවස්ථිතික රාමුවක සම්ප්‍රයුක්ත බලය ශූන්‍ය නම් ප්‍රවේගය වෙනස් නොවේ. සුමට පථයක කරත්තය තල්ලු කිරීම නැවැත්වූ පසුවත් චලනය වේ. ස්කන්ධය නියත විට ත්වරණය බලයට සමානුපාතිකය. ගැලීලියෝගේ ආනත තල දෙකේ පරීක්ෂණයේදී බෝලය මුලින් මුදාහැරි උසට යළි ළඟා වීමට නැඹුරු වේ. දෙවන තලයේ ආනතිය අඩු කළ විට ඒ උසට ළඟා වීමට ගමන් කළ යුතු දුර වැඩි වේ. සීමා අවස්ථාවේදී ඝර්ෂණ රහිත තිරස් තලයක් මත බෝලය නියත ගම්‍යතාවකින් ගමන් කරයි.',
         ],
-        'ΣF = 0 ⇒ a = 0 • a/F = 1/m',
+        'ΣF = 0 ⇒ a = 0 • a/F = 1/m • p = mv • Δp = 0',
       ],
       [
         9,
@@ -276,13 +303,22 @@ export const books: PhysicsBook[] = [
         'Vₓ = Σpₓ/Σm • Vᵧ = Σpᵧ/Σm • V² = Vₓ² + Vᵧ²',
       ],
       [
-        70,
+        69,
         ['Fragments in flight', 'ගුවනේදී වෙන්වන කොටස්'],
         [
           'During a very brief explosion the gravitational impulse is small. The centre of mass follows the original projectile path while internal forces separate the fragments.',
           'ඉතා කෙටි පිපිරීමකදී ගුරුත්ව ආවේගය ඉතා කුඩාය. කැබලි වෙන් වුවද ඒවායේ ස්කන්ධ කේන්ද්‍රය මුල් ප්‍රක්ෂිප්ත පථයේ ගමන් කරයි.',
         ],
         'Mx꜀ = m₁x₁ + m₂x₂',
+      ],
+      [
+        70,
+        ['From fragments to force balance', 'කැබලිවල චලිතය හා බල සමතුලිතතාව'],
+        [
+          'When a projectile breaks apart at the highest point, use the horizontal momentum just before the break to find the speed of the moving piece if the other loses all horizontal speed. In a separate equilibrium problem, draw the forces on one stationary object. A string supplies tension or a level surface supplies a normal reaction. Static friction balances a horizontal pull up to its limiting value.',
+          'ප්‍රක්ෂිප්තයක් ඉහළම ලක්ෂ්‍යයේදී දෙකට කැඩී එක් කැබැල්ලක තිරස් වේගය ශූන්‍ය වූ විට අනෙක් කැබැල්ලේ වේගය සෙවීමට කැඩීමට පෙර තිරස් ගම්‍යතාව යොදන්න. වෙනත් සමතුලිතතා ගැටලුවකදී නිශ්චල වස්තුව මත ක්‍රියා කරන බල අඳින්න. එල්ලූ වස්තුවේ බර තන්තුවේ ආතතියෙන් ද, තිරස් තලයක තැබූ වස්තුවේ බර අභිලම්බ ප්‍රතික්‍රියාවෙන් ද තුලනය වේ. සීමාකාරී අගය දක්වා ස්ථිතික ඝර්ෂණය තිරස් ඇදීම තුලනය කරයි.',
+        ],
+        '(m₁ + m₂)uₓ = m₂v₂ₓ • T = mg • R = mg • f = P ≤ μₛR',
       ],
       [
         74,
@@ -445,7 +481,7 @@ export const books: PhysicsBook[] = [
         'Tₜ + mg = mvₜ²/r • Tᵦ − mg = mvᵦ²/r • tan θ = v²/(rg)',
       ],
       [
-        16,
+        14,
         ['Road bends and banked tracks', 'මාර්ග වංගු හා ආනත මාර්ග'],
         [
           'On a flat bend static friction supplies the inward force. On a correctly banked frictionless bend the normal reaction supplies its horizontal component. At a convex crest the reaction is less than the weight.',
@@ -454,13 +490,31 @@ export const books: PhysicsBook[] = [
         'vₘₐₓ = √(μrg) • tan θ = v²/(rg) • R = mg − mv²/r',
       ],
       [
-        20,
+        16,
+        ['Tension in a horizontal circle', 'තිරස් වෘත්තයක චලිතයට අවශ්‍ය ආතතිය'],
+        [
+          'A 0.50 kg mass moves at 5 m/s in a circle of radius 0.20 m on a smooth table. The string supplies the radial force. A breaking tension of 200 N sets the maximum safe speed. If the string passes through a hole and a mass M hangs at rest below, its weight sets the tension.',
+          'සුමට මේසයක් මත 0.50 kg ස්කන්ධයක් 0.20 m අරය ඇති වෘත්තයක 5 m/s වේගයෙන් ගමන් කරයි. කේන්ද්‍රය දෙසට අවශ්‍ය බලය තන්තුවේ ආතතියෙන් ලැබේ. තන්තුව කැඩෙන ආතතිය 200 N නම් උපරිම වේගය සෙවිය හැකිය. සිදුරක් තුළින් යැවූ තන්තුවේ අනෙක් කෙළවරට M ස්කන්ධයක් එල්ලා එය නිශ්චලව පවතී නම් ආතතිය එහි බරට සමානය.',
+        ],
+        'T = mv²/r = 0.50 × 5²/0.20 = 62.5 N • vₘₐₓ = √(200 × 0.20/0.50) = 4√5 m/s • Mg = mv²/r ⇒ v = √(Mgr/m)',
+      ],
+      [
+        18,
         ['Just completing a loop', 'වෘත්තයක් යන්තම් සම්පූර්ණ කිරීම'],
         [
           'At the highest point of a just-taut string the tension is zero. Use the drop of two radii to find the speed needed at the bottom, assuming no losses.',
           'තන්තුව යන්තම් ඇදී ඇති විට ඉහළම ලක්ෂ්‍යයේ ආතතිය ශූන්‍යය. ශක්ති හානි නැති විට අරය මෙන් දෙගුණයක උස වෙනස යොදා පහළ අවම වේගය සොයන්න.',
         ],
         'vₜ² = gr • vᵦ² = vₜ² + 4gr = 5gr • Tᵦ = 6mg',
+      ],
+      [
+        20,
+        ['Contact forces around a vertical loop', 'සිරස් වෘත්ත පථයක ස්පර්ශ බල'],
+        [
+          'A 2 kg body slides inside a smooth loop with radius 0.40 m. Take g = 10 m/s². At the minimum speed for contact, the reaction at the top is zero. Conservation of energy gives the release height above the bottom. At each height h find the speed first, then resolve weight towards the centre. At h = 0.60 m, the inward component of weight is 10 N.',
+          'අරය 0.40 m වන සුමට සිරස් වෘත්ත පථයක ඇතුළු පැත්තේ 2 kg වස්තුවක් ලිස්සා යයි. g = 10 m/s² ලෙස ගන්න. ස්පර්ශය පවත්වාගත හැකි අවම වේගයේදී ඉහළම ලක්ෂ්‍යයේ ප්‍රතික්‍රියාව ශූන්‍යය. ශක්ති සංස්ථිතියෙන් පහළම ලක්ෂ්‍යයට සාපේක්ෂව වස්තුව නිදහස් කළ යුතු උස සොයන්න. එක් එක් h උසේදී පළමුව වේගය සොයා බර කේන්ද්‍රය දෙසට විභේදනය කරන්න. h = 0.60 m දී එම සංරචකය 10 N වේ.',
+        ],
+        'vᵦ² = 5gr = 20 m²/s² ⇒ H = vᵦ²/(2g) = 1.0 m • v² = 20 − 2gh • h = 0 ⇒ N − 20 = 2 × 20/0.40 ⇒ N = 120 N • h = 0.40 m ⇒ N = 2 × 12/0.40 = 60 N • h = 0.60 m ⇒ N + 20 cos 60° = 2 × 8/0.40 ⇒ N = 30 N',
       ],
       [
         25,
@@ -511,10 +565,10 @@ export const books: PhysicsBook[] = [
         45,
         ['Pulley with inertia', 'ස්කන්ධය සහිත කප්පිය'],
         [
-          'A pulley with inertia needs a net torque, so the two tensions differ. For no slip the rim and the string have equal tangential acceleration.',
-          'ස්කන්ධය සහිත කප්පියක් ත්වරණය කිරීමට ව්‍යාවර්තයක් අවශ්‍ය බැවින් දෙපස ආතති අසමානය. ලිස්සීමක් නැති විට දාරයේ හා තන්තුවේ ස්පර්ශීය ත්වරණ සමානය.',
+          'A pulley with inertia needs a net torque, so the two tensions differ. For no slip the rim and the string have equal tangential acceleration. For a uniform 4 kg disc of radius 0.10 m with hanging masses of 1 kg and 2 kg, the heavier mass descends. The two tensions differ because their resultant torque accelerates the pulley. Take g = 10 m/s² and assume the string does not slip.',
+          'ස්කන්ධය සහිත කප්පියක් ත්වරණය කිරීමට ව්‍යාවර්තයක් අවශ්‍ය බැවින් දෙපස ආතති අසමානය. ලිස්සීමක් නැති විට දාරයේ හා තන්තුවේ ස්පර්ශීය ත්වරණ සමානය. අරය 0.10 m හා ස්කන්ධය 4 kg වූ ඒකාකාර තැටියක දෙපස 1 kg හා 2 kg ස්කන්ධ එල්ලූ විට බර වැඩි ස්කන්ධය පහළ යයි. කප්පියට කෝණික ත්වරණයක් ලබා දීමට සම්ප්‍රයුක්ත බල ඝූර්ණයක් අවශ්‍ය නිසා ආතති දෙක වෙනස් වේ. g = 10 m/s² ලෙස ගෙන තන්තුව නොලිස්සන බව සලකන්න.',
         ],
-        '(T₂ − T₁)r = Iα • a = rα • a = (m₂ − m₁)g/(m₁ + m₂ + I/r²)',
+        '(T₂ − T₁)r = Iα • a = rα • a = (m₂ − m₁)g/(m₁ + m₂ + I/r²) • I = ½Mr² = 0.020 kg m² • T₁ − 10 = a • 20 − T₂ = 2a • T₂ − T₁ = Ia/r² = 2a • a = 10/5 = 2 m/s² ⇒ α = 20 rad/s² • T₁ = 12 N, T₂ = 16 N',
       ],
       [
         50,
@@ -616,13 +670,31 @@ export const books: PhysicsBook[] = [
         'v = √(2gh) • t = √(2y/g) • x = 2√(hy)',
       ],
       [
-        92,
+        89,
         ['Immersion and balance readings', 'ගිල්වීම හා තරාදි පාඨාංක'],
         [
           'As an externally suspended solid enters water its supporting tension falls. The container experiences an equal downward reaction. After total immersion these readings stay constant if density stays fixed.',
           'බාහිරව එල්ලූ ඝනයක් ජලයේ ගිලෙන විට තන්තුවේ ආතතිය අඩු වේ. බඳුන මත එයට සමාන පහළ ප්‍රතික්‍රියාවක් ඇති වේ. සම්පූර්ණයෙන් ගිලුණු පසු පාඨාංක නියත වේ.',
         ],
         'T = mg − ρgVᵢ • ΔR = ρgVᵢ',
+      ],
+      [
+        90,
+        ['Moving a metal block into a floating vessel', 'ලෝහ කුට්ටියක් පාවෙන බඳුනකට මාරු කිරීම'],
+        [
+          'A 200 g vessel floats in water and displaces 200 cm³. A separate 200 g block of density 8000 kg/m³ rests on the bottom and displaces 25 cm³. Transfer the block into the vessel. If the vessel remains afloat it now displaces 400 cm³, an increase of 175 cm³ over the previous combined displacement.',
+          'ජලයේ පාවෙන 200 g බඳුනක් 200 cm³ ජල පරිමාවක් විස්ථාපනය කරයි. පතුලේ ඇති 8000 kg/m³ ඝනත්වයෙන් යුත් 200 g ලෝහ කුට්ටියක් විස්ථාපනය කරන්නේ 25 cm³ පමණි. කුට්ටිය පාවෙන බඳුනට දමන්න. බඳුන තවදුරටත් පාවේ නම් එය දැන් 400 cm³ ජල පරිමාවක් විස්ථාපනය කරයි. මෙය කලින් දෙකම විස්ථාපනය කළ මුළු පරිමාවට වඩා 175 cm³ වැඩිය.',
+        ],
+        'V₁ = 0.2/1000 m³ = 200 cm³ • V₂ = 0.2/8000 m³ = 25 cm³ • V₃ = 0.4/1000 m³ = 400 cm³ • ΔV = 400 − (200 + 25) = 175 cm³',
+      ],
+      [
+        92,
+        ['Melting floating ice with a load', 'භාරයක් සහිත පාවෙන අයිස් දියවීම'],
+        [
+          'Floating ice displaces water equal in weight to the ice. When pure ice melts in fresh water, the meltwater fills the same volume as the water previously displaced. If a dense stone on the ice sinks after melting, the level falls. The stone now displaces only its own volume. A light floating object still displaces its own weight of water, so the level stays unchanged.',
+          'පාවෙන අයිස් කැබැල්ලක් එහි බරට සමාන ජල බරක් විස්ථාපනය කරයි. මිරිදියෙහි පාවෙන පිරිසිදු අයිස් දිය වූ විට ලැබෙන ජල පරිමාව මුලින් විස්ථාපිත ජල පරිමාවට සමානය. අයිස් මත තිබූ ඝනත්වයෙන් වැඩි ගලක් අයිස් දිය වූ පසු පතුලට ගිලේ නම් ජල මට්ටම පහළ යයි. එවිට ගල විස්ථාපනය කරන්නේ එහිම පරිමාව පමණි. සැහැල්ලු වස්තුවක් දිගටම පාවේ නම් එය තවමත් තම බරට සමාන ජල බරක් විස්ථාපනය කරන නිසා ජල මට්ටම වෙනස් නොවේ.',
+        ],
+        'V₁ = m/ρʷ • V₂ = m/ρʷ ⇒ V₁ = V₂ • ρₛ > ρʷ ⇒ mₛ/ρₛ < mₛ/ρʷ',
       ],
       [
         97,
@@ -1019,13 +1091,22 @@ export const books: PhysicsBook[] = [
         'n₁ sin i = n₂ sin r • sin i / sin r = n₂/n₁',
       ],
       [
-        145,
+        143,
         ['Parallel slabs and reversible rays', 'සමාන්තර තහඩු හා කිරණවල ප්‍රත්‍යාවර්ත්‍යතාව'],
         [
           'Trace both interfaces of a parallel slab. In the same external medium the emergent ray is parallel to the incident ray and shifted sideways. Reverse the path to check the angles.',
           'සමාන්තර තහඩුවේ සීමා දෙකම හරහා කිරණය අඳින්න. දෙපස එකම මාධ්‍යය නම් නිර්ගත කිරණය පතන කිරණයට සමාන්තරව පාර්ශ්විකව විස්ථාපනය වේ. ප්‍රතිවිරුද්ධ මාර්ගයෙන් කෝණ පරීක්ෂා කරන්න.',
         ],
         'd = t sin(i − r)/cos r',
+      ],
+      [
+        145,
+        ['Refraction at glass and water surfaces', 'වීදුරු හා ජල පෘෂ්ඨවලදී වර්තනය'],
+        [
+          'Measure both angles from the normal. A ray entering glass of refractive index 1.50 from air at 60° bends towards the normal. A ray going from water of refractive index 4/3 into air at 40° bends away. For one interface the deviation is the positive difference between the two angles.',
+          'කෝණ දෙකම අභිලම්බයේ සිට මනින්න. වාතයේ සිට වර්තනාංකය 1.50 වූ වීදුරුවකට 60° කින් පතනය වන කිරණය අභිලම්බය දෙසට නැමේ. වර්තනාංකය 4/3 වූ ජලයේ සිට වාතයට 40° කින් පතනය වන කිරණය අභිලම්බයෙන් ඉවතට නැමේ. එක් අතුරු මුහුණතක අපගමනය සෙවීමට විශාල කෝණයෙන් කුඩා කෝණය අඩු කරන්න.',
+        ],
+        'n₁ sin i = n₂ sin r • sin r = sin 60°/1.50 ⇒ r ≈ 35.26°, δ ≈ 24.74° • sin r = (4/3) sin 40° ⇒ r ≈ 58.99°, δ ≈ 18.99°',
       ],
       [
         149,
@@ -1197,13 +1278,22 @@ export const books: PhysicsBook[] = [
         '°C/100 = (°F − 32)/180 • (X − X₀)/(X₁₀₀ − X₀) = θ/100',
       ],
       [
-        27,
+        25,
         ['Expansion of solids', 'ඝන ද්‍රව්‍ය ප්‍රසාරණය'],
         [
           'For a freely expanding isotropic solid each dimension increases by the same fraction. Multiply the dimensions and neglect second-order terms to obtain the area and volume coefficients.',
           'නිදහසේ ප්‍රසාරණය වන සමදිශ ඝනයක සෑම දිශාවකම භාගික වැඩිවීම සමානය. මාන ගුණ කර දෙවන හා ඉහළ ගණයේ පද නොසලකා වර්ගඵල හා පරිමා ප්‍රසාරණ සංගුණක ලබාගන්න.',
         ],
         'ΔL = αL₀ΔT • ΔA ≈ 2αA₀ΔT • ΔV ≈ 3αV₀ΔT',
+      ],
+      [
+        27,
+        ['Deriving the area expansion coefficient', 'වර්ගඵල ප්‍රසාරණ සංගුණකය ව්‍යුත්පන්න කිරීම'],
+        [
+          'A rectangular sheet expands equally in all directions. Each side gains the same fractional length αΔT, so multiply both original side lengths by 1 + αΔT. When αΔT is much smaller than one, its square contributes very little. This is why the area coefficient is approximately twice the linear coefficient.',
+          'සෑම දිශාවකටම එකසේ ප්‍රසාරණය වන සෘජුකෝණාස්‍රාකාර තහඩුවක් සලකන්න. එක් එක් පැත්තේ දිගේ භාගික වැඩිවීම αΔT බැවින් මුල් දිග හා පළල දෙකම 1 + αΔT න් ගුණ කරන්න. αΔT අගය එකට වඩා ඉතා කුඩා විට එහි වර්ගය නොසලකා හැරිය හැකිය. එබැවින් වර්ගඵල ප්‍රසාරණ සංගුණකය ආසන්න වශයෙන් රේඛීය ප්‍රසාරණ සංගුණකය මෙන් දෙගුණයකි.',
+        ],
+        'A₁ = a₁b₁ • A₂ = A₁(1 + αΔT)² = A₁(1 + 2αΔT + α²ΔT²) • β = (A₂ − A₁)/(A₁ΔT) = 2α + α²ΔT ≈ 2α',
       ],
       [
         31,
@@ -1357,13 +1447,31 @@ export const books: PhysicsBook[] = [
         'Φ = BA cos θ • 1 T = 1 Wb m⁻² • B = μ₀I/(2πr)',
       ],
       [
-        20,
+        19,
         ['Circular coils and arcs', 'වෘත්තාකාර දඟර හා චාප'],
         [
           'Each turn contributes to the field at the centre. An arc contributes the fraction of a circle it subtends. Radial wire segments give zero contribution at the centre.',
           'සෑම පොටක්ම කේන්ද්‍රයේ ක්ෂේත්‍රයට දායක වේ. චාපයක දායකත්වය එය ආවරණය කරන වෘත්ත භාගයට සමානුපාතිකය. අරීය කම්බි කොටස්වලින් කේන්ද්‍රයට දායකත්වයක් නැත.',
         ],
         'B = μ₀NI/(2R) • B(arc) = μ₀Iθ/(4πR) • θ = π ⇒ B = μ₀I/(4R)',
+      ],
+      [
+        20,
+        ['Why the fields of two semicircles cancel', 'අර්ධ වෘත්ත දෙකේ ක්ෂේත්‍ර එකිනෙක අවලංගු වීම'],
+        [
+          'Current enters a uniform circular wire at one end of a diameter and leaves at the other. Equal resistances split the current equally. The two currents circle the centre in opposite directions and give equal and opposite magnetic fields there. The straight radial leads give zero field at the centre.',
+          'ඒකාකාර වෘත්තාකාර කම්බියක විෂ්කම්භයක එක් කෙළවරකින් ධාරාව ඇතුළු වී අනෙක් කෙළවරින් පිට වේ. අර්ධ වෘත්ත දෙකේ ප්‍රතිරෝධ සමාන නිසා ධාරාව සමව බෙදේ. ධාරා දෙක කේන්ද්‍රය වටා විරුද්ධ දිශාවලට ගලන බැවින් කේන්ද්‍රයේ ඇති වන සමාන හා ප්‍රතිවිරුද්ධ චුම්බක ක්ෂේත්‍ර අවලංගු වේ. අරීය සෘජු කම්බි නිසා කේන්ද්‍රයේ ක්ෂේත්‍රයක් ඇති නොවේ.',
+        ],
+        'I₁ = I₂ = I/2 • B₁ = μ₀I/(8r) • B₂ = −μ₀I/(8r) • B = B₁ + B₂ = 0',
+      ],
+      [
+        22,
+        ['Field along the axis of a coil', 'දඟරයක අක්ෂය ඔස්සේ චුම්බක ක්ෂේත්‍රය'],
+        [
+          'At axial distance x from a circular coil, the sideways field components of opposite elements cancel. The axial components add. For 10 turns of radius 0.10 m carrying 10 A, compare the field at the centre with the field one radius away along the axis.',
+          'වෘත්තාකාර දඟරයක අක්ෂය මත කේන්ද්‍රයේ සිට x දුරකදී, එකිනෙකට ප්‍රතිවිරුද්ධ කම්බි කොටස් නිසා ඇතිවන ක්ෂේත්‍රවල අක්ෂයට ලම්බ සංරචක අවලංගු වේ. අක්ෂය දිගේ සංරචක එකතු වේ. අරය 0.10 m හා පොට ගණන 10 වූ දඟරයක 10 A ධාරාවක් ගලන විට කේන්ද්‍රයේ ක්ෂේත්‍රය හා අක්ෂය දිගේ අරයක දුරින් ඇති ක්ෂේත්‍රය සසඳන්න.',
+        ],
+        'B(0) = μ₀NI/(2r) ≈ 6.28 × 10⁻⁴ T • sin θ = r/√(r² + x²) • B(x) = B(0) sin³θ • x = r ⇒ B(r) = B(0)/(2√2) ≈ 2.22 × 10⁻⁴ T',
       ],
       [
         25,
@@ -1540,10 +1648,10 @@ export const books: PhysicsBook[] = [
         96,
         ['Newton’s law of gravitation', 'නිව්ටන්ගේ ගුරුත්වාකර්ෂණ නියමය'],
         [
-          'Two point masses attract along the line joining them. For separate uniform spheres use centre-to-centre separation. Gravitational field strength is force per unit test mass.',
-          'ලක්ෂ්‍ය ස්කන්ධ දෙකක් ඒවා යා කරන රේඛාව ඔස්සේ ආකර්ෂණය වේ. වෙන්ව ඇති ඒකාකාර ගෝල සඳහා කේන්ද්‍ර අතර දුර ගන්න. ඒකක පරීක්ෂක ස්කන්ධයකට ඇති බලය ගුරුත්ව ක්ෂේත්‍ර තීව්‍රතාවයි.',
+          'Two point masses attract along the line joining them. For separate uniform spheres use centre-to-centre separation. Gravitational field strength is force per unit test mass. For two point masses of 100 kg each, separated by 0.10 m, the forces on them are equal and opposite. Doubling their separation reduces each force to one quarter.',
+          'ලක්ෂ්‍ය ස්කන්ධ දෙකක් ඒවා යා කරන රේඛාව ඔස්සේ ආකර්ෂණය වේ. වෙන්ව ඇති ඒකාකාර ගෝල සඳහා කේන්ද්‍ර අතර දුර ගන්න. ඒකක පරීක්ෂක ස්කන්ධයකට ඇති බලය ගුරුත්ව ක්ෂේත්‍ර තීව්‍රතාවයි. එකිනෙකින් 0.10 m දුරින් ඇති 100 kg බැගින් වූ ලක්ෂ්‍ය ස්කන්ධ දෙක මත ක්‍රියා කරන බල විශාලත්වයෙන් සමාන වන අතර දිශාවෙන් ප්‍රතිවිරුද්ධ වේ. දුර දෙගුණ කළ විට එක් එක් බලය මුල් අගයෙන් හතරෙන් එකකි.',
         ],
-        'F = GMm/r² • G ≈ 6.67 × 10⁻¹¹ N m² kg⁻² • g = F/m',
+        'F = GMm/r² • G ≈ 6.67 × 10⁻¹¹ N m² kg⁻² • g = F/m • F = 6.67 × 10⁻¹¹ × 100²/0.10² = 6.67 × 10⁻⁵ N • F(2r) = F(r)/4',
       ],
       [
         99,
@@ -1652,13 +1760,31 @@ export const books: PhysicsBook[] = [
         '∮E·dA = Qᵢₙ/ε₀ • E(out) = σ/ε₀',
       ],
       [
-        26,
-        ['Concentric charged shells', 'ඒකකේන්ද්‍රීය ආරෝපිත ගෝල කබොලු'],
+        23,
+        ['Field inside and outside a charged sphere', 'ආරෝපිත ගෝලයක් ඇතුළත හා පිටත ක්ෂේත්‍රය'],
         [
-          'A spherical Gaussian surface between shells encloses only the inner charge. For shells bearing equal opposite charges the external field vanishes. At 15 cm between shells of radii 10 and 20 cm use the inner 8 μC.',
-          'කබොලු අතර ගෝලීය ගවුස් පෘෂ්ඨයට ඇතුළත් වන්නේ ඇතුළු කබොලේ ආරෝපණයයි. සමාන ප්‍රතිවිරුද්ධ ආරෝපණ සඳහා පිටත ක්ෂේත්‍රය ශූන්‍යය. අරය 10 හා 20 cm කබොලු අතර 15 cm දී ඇතුළත 8 μC යොදන්න.',
+          'Compare a conducting sphere at electrostatic equilibrium with an insulating sphere carrying charge uniformly throughout its volume. Both have radius 0.10 m and charge +10 μC. At 0.05 m the conductor has zero field, while the insulator encloses one eighth of its total charge. At 0.20 m both fields are the same and point outwards.',
+          'ස්ථිති විද්‍යුත් සමතුලිතතාවේ ඇති සන්නායක ගෝලයක් සහ පරිමාව පුරා ආරෝපණය ඒකාකාරව පැතිර ඇති පරිවාරක ගෝලයක් සසඳන්න. දෙකේම අරය 0.10 m හා ආරෝපණය +10 μC වේ. කේන්ද්‍රයේ සිට 0.05 m දී සන්නායකයේ ක්ෂේත්‍රය ශූන්‍යය. පරිවාරකයේ එම අරය තුළ මුළු ආරෝපණයෙන් අටෙන් එකක් ඇත. 0.20 m දී ක්ෂේත්‍ර දෙකම සමාන වන අතර අරීයව පිටතට යොමු වේ.',
         ],
-        'E = 9 × 10⁹ × 8 × 10⁻⁶ / 0.15² = 3.2 × 10⁶ N C⁻¹',
+        'Qᵣ = Q(r/R)³ • E(0.05) = kQr/R³ = 4.5 × 10⁶ N C⁻¹ • E(0.20) = kQ/r² = 2.25 × 10⁶ N C⁻¹',
+      ],
+      [
+        24,
+        ['Three regions around oppositely charged shells', 'ප්‍රතිවිරුද්ධ ආරෝපණ සහිත කබොලු අවට කලාප තුන'],
+        [
+          'Two thin concentric spherical shells of radii 10 and 20 cm carry +8 μC and −8 μC respectively. Draw a Gaussian sphere of radius 5, 15 or 30 cm. It encloses no charge, only the positive charge, or both charges respectively. Between the shells the field points outwards.',
+          'අරය 10 cm හා 20 cm වූ ඒකකේන්ද්‍රීය තුනී ගෝල කබොලු දෙකක පිළිවෙළින් +8 μC හා −8 μC ආරෝපණ ඇත. අරය 5, 15 හා 30 cm වන ගෝලීය ගවුස් පෘෂ්ඨ අඳින්න. පළමුවැන්න තුළ ආරෝපණ නැත. දෙවැන්න තුළ ධන ආරෝපණය පමණක් ද තුන්වැන්න තුළ ආරෝපණ දෙකම ද ඇත. කබොලු අතර ක්ෂේත්‍රය අරීයව පිටතට යොමු වේ.',
+        ],
+        'E(5 cm) = 0 • E(15 cm) = 9 × 10⁹ × 8 × 10⁻⁶/0.15² = 3.2 × 10⁶ N C⁻¹ • E(30 cm) = 0',
+      ],
+      [
+        26,
+        ['Changing the net charge on two shells', 'කබොලු දෙකේ ශුද්ධ ආරෝපණය වෙනස් කිරීම'],
+        [
+          'Keep the same radii of 10 and 20 cm. Place −10 μC on the inner shell and +20 μC on the outer one. Take the outward radial direction as positive. The field now points inwards between the shells and outwards beyond the outer shell, where the enclosed charge is +10 μC.',
+          'අරය 10 cm හා 20 cm ලෙසම තබා ඇතුළු කබොලට −10 μC ද පිටත කබොලට +20 μC ද ලබා දෙන්න. අරීයව පිටතට දිශාව ධන ලෙස ගන්න. දැන් කබොලු අතර ක්ෂේත්‍රය ඇතුළතට යොමු වේ. කබොලු දෙකම වට කරන පෘෂ්ඨයකට ඇතුළත් ශුද්ධ ආරෝපණය +10 μC බැවින් පිටත ක්ෂේත්‍රය අරීයව පිටතට යොමු වේ.',
+        ],
+        'E(5 cm) = 0 • E(15 cm) = 9 × 10⁹ × (−10 × 10⁻⁶)/0.15² = −4 × 10⁶ N C⁻¹ • E(30 cm) = 9 × 10⁹ × 10 × 10⁻⁶/0.30² = 1 × 10⁶ N C⁻¹',
       ],
       [
         29,
@@ -1776,13 +1902,22 @@ export const books: PhysicsBook[] = [
         'R = V/I • G = 1/R • 1 Ω = 1 V A⁻¹',
       ],
       [
-        17,
+        16,
         ['Resistivity of a wire', 'කම්බියක ප්‍රතිරෝධකතාව'],
         [
           'At fixed temperature a uniform wire has resistance proportional to length and inversely proportional to area. Use the radius, half the measured diameter, for a circular cross section.',
           'නියත උෂ්ණත්වයේ ඒකාකාර කම්බියක ප්‍රතිරෝධය දිගට අනුලෝමවත් වර්ගඵලයට ප්‍රතිලෝමවත් සමානුපාතික වේ. වෘත්තාකාර හරස්කඩකට මැනූ විෂ්කම්භයෙන් අඩක් අරය ලෙස ගන්න.',
         ],
         'R = ρL/A • A = πd²/4 • ρ = Rπd²/(4L)',
+      ],
+      [
+        17,
+        ['Resistance and conversion of units', 'ප්‍රතිරෝධය හා ඒකක පරිවර්තනය'],
+        [
+          'A 40 cm wire has cross-sectional area 4 mm² and resistivity 4 × 10⁻⁵ Ω m. Convert the length to metres and the area to square metres before substitution. The conversion factor for the area is the square of the length conversion factor.',
+          'දිග 40 cm වන කම්බියක හරස්කඩ වර්ගඵලය 4 mm² වන අතර ප්‍රතිරෝධකතාව 4 × 10⁻⁵ Ω m වේ. ආදේශ කිරීමට පෙර දිග මීටරවලටත් වර්ගඵලය වර්ග මීටරවලටත් හරවන්න. වර්ගඵලය සඳහා දිග පරිවර්තන සාධකයේ වර්ගය යොදන්න.',
+        ],
+        'L = 40 × 10⁻² m = 0.40 m • A = 4 × (10⁻³ m)² = 4 × 10⁻⁶ m² • R = (4 × 10⁻⁵ × 0.40)/(4 × 10⁻⁶) = 4 Ω',
       ],
       [
         21,
@@ -1833,10 +1968,10 @@ export const books: PhysicsBook[] = [
         40,
         ['Short and open circuits', 'ලුහු හා විවෘත පරිපථ'],
         [
-          'Label points joined by ideal wires with the same potential. A bypassed resistor has zero voltage. An open branch has zero current but can have a voltage between its ends.',
-          'පරිපූර්ණ කම්බියකින් යා කළ ලක්ෂ්‍යවලට එකම විභවය ලකුණු කරන්න. ලුහු කළ ප්‍රතිරෝධකයක විභව අන්තරය ශූන්‍යය. විවෘත ශාඛාවක ධාරාව ශූන්‍ය වුවත් අග්‍ර අතර විභව අන්තරයක් තිබිය හැකිය.',
+          'Label points joined by ideal wires with the same potential. A bypassed resistor has zero voltage. An open branch has zero current but can have a voltage between its ends. Between A and B one branch contains 4 Ω. In the other branch two parallel 4 Ω resistors sit between two series 1 Ω resistors. Reduce the inner pair before combining the two branches.',
+          'පරිපූර්ණ කම්බියකින් යා කළ ලක්ෂ්‍යවලට එකම විභවය ලකුණු කරන්න. ලුහු කළ ප්‍රතිරෝධකයක විභව අන්තරය ශූන්‍යය. විවෘත ශාඛාවක ධාරාව ශූන්‍ය වුවත් අග්‍ර අතර විභව අන්තරයක් තිබිය හැකිය. A හා B අතර එක් ශාඛාවක 4 Ω ප්‍රතිරෝධයක් ඇත. අනෙක් ශාඛාවේ 1 Ω ප්‍රතිරෝධ දෙකක් අතර 4 Ω ප්‍රතිරෝධ දෙකක් සමාන්තරව සම්බන්ධ කර ඇත. ශාඛා දෙකේ සමක ප්‍රතිරෝධය සෙවීමට පෙර මැද යුගලයේ සමක ප්‍රතිරෝධය සොයන්න.',
         ],
-        'R ∥ 0 = 0 • R ∥ ∞ = R',
+        'R ∥ 0 = 0 • R ∥ ∞ = R • 4 Ω ∥ 4 Ω = 2 Ω • R₂ = (1 + 2 + 1) Ω = 4 Ω • Rₐᵦ = 4 Ω ∥ 4 Ω = 2 Ω',
       ],
       [
         45,
@@ -1878,28 +2013,46 @@ export const books: PhysicsBook[] = [
         60,
         ['Solving loaded cell circuits', 'භාරයක් සහිත කෝෂ පරිපථ'],
         [
-          'Reduce the external network to a single resistance. Calculate total current including internal resistance. Apply terminal voltage to each external parallel branch.',
-          'බාහිර ජාලය එක් ප්‍රතිරෝධයකට සරල කරන්න. අභ්‍යන්තර ප්‍රතිරෝධය ද ඇතුළත්ව මුළු ධාරාව සොයන්න. සමාන්තර බාහිර ශාඛා සඳහා අග්‍ර වෝල්ටීයතාව ගන්න.',
+          'Reduce the external network to a single resistance. Calculate total current including internal resistance. Apply terminal voltage to each external parallel branch. A 21 V cell supplies a 4 Ω resistor in series with a parallel pair of 6 Ω and 3 Ω. Compare with a 20 V cell supplying 6 Ω, 3 Ω and 2 Ω in parallel. Each cell has internal resistance 1 Ω, which must be added to the external resistance.',
+          'බාහිර ජාලය එක් ප්‍රතිරෝධයකට සරල කරන්න. අභ්‍යන්තර ප්‍රතිරෝධය ද ඇතුළත්ව මුළු ධාරාව සොයන්න. සමාන්තර බාහිර ශාඛා සඳහා අග්‍ර වෝල්ටීයතාව ගන්න. 21 V කෝෂයකට 6 Ω හා 3 Ω සමාන්තර යුගලයක් සමග 4 Ω ප්‍රතිරෝධයක් ශ්‍රේණිගතව සම්බන්ධ කර ඇත. මෙය 20 V කෝෂයකට 6 Ω, 3 Ω හා 2 Ω ප්‍රතිරෝධ තුනක් සමාන්තරව යෙදූ අවස්ථාව සමග සසඳන්න. දෙකේදීම කෝෂයේ 1 Ω අභ්‍යන්තර ප්‍රතිරෝධය බාහිර ප්‍රතිරෝධයට එකතු කරන්න.',
         ],
-        'ε = 6 V, r = 1 Ω, R = 5 Ω ⇒ I = 1 A, V = 5 V',
+        'ε = 6 V, r = 1 Ω, R = 5 Ω ⇒ I = 1 A, V = 5 V • R₁ = 4 Ω + (6 Ω ∥ 3 Ω) = 6 Ω ⇒ I₁ = 21/(6 + 1) = 3 A • R₂ = (1/6 + 1/3 + 1/2)⁻¹ Ω = 1 Ω ⇒ I₂ = 20/(1 + 1) = 10 A',
       ],
       [
         65,
         ['Potential around a loop', 'පුඩුවක් වටා විභවය'],
         [
-          'Start at a chosen zero potential. Crossing a source from negative to positive gives a rise. Moving with current through a resistor gives a drop. Return to the initial value after a complete loop.',
-          'තෝරාගත් ශූන්‍ය විභවයෙන් අරඹන්න. ප්‍රභවයේ ඍණ සිට ධන අග්‍රයට විභවය වැඩි වේ. ප්‍රතිරෝධකයේ ධාරා දිශාවට විභවය අඩු වේ. සම්පූර්ණ වටයකට පසු මුල් විභවය ලැබේ.',
+          'Start at a chosen zero potential. Crossing a source from negative to positive gives a rise. Moving with current through a resistor gives a drop. Return to the initial value after a complete loop. For a 10 V rechargeable cell with 1 Ω internal resistance carrying 2 A, the internal voltage drop is 2 V. Subtract it from the emf when the cell delivers current. Add it when current enters the positive terminal during charging.',
+          'තෝරාගත් ශූන්‍ය විභවයෙන් අරඹන්න. ප්‍රභවයේ ඍණ සිට ධන අග්‍රයට විභවය වැඩි වේ. ප්‍රතිරෝධකයේ ධාරා දිශාවට විභවය අඩු වේ. සම්පූර්ණ වටයකට පසු මුල් විභවය ලැබේ. විද්‍යුත්ගාමක බලය 10 V හා අභ්‍යන්තර ප්‍රතිරෝධය 1 Ω වූ නැවත ආරෝපණය කළ හැකි කෝෂයක 2 A ධාරාවක් ගලන විට අභ්‍යන්තර විභව බැස්ම 2 V වේ. කෝෂයෙන් ධාරාව සැපයෙන විට එය විද්‍යුත්ගාමක බලයෙන් අඩු කරන්න. ආරෝපණයේදී ධාරාව ධන අග්‍රයෙන් ඇතුළු වන නිසා එය එකතු කරන්න.',
         ],
-        'Vᵦ = Vₐ + ε − IR • ΣΔV = 0',
+        'Vᵦ = Vₐ + ε − IR • ΣΔV = 0 • V = ε − Ir = 10 − 2 × 1 = 8 V • V = ε + Ir = 10 + 2 × 1 = 12 V',
       ],
       [
-        71,
+        68,
         ['Opposing sources and charging', 'ප්‍රතිවිරුද්ධ ප්‍රභව හා ආරෝපණය'],
         [
           'Add aiding emfs and subtract opposing emfs. All series internal resistances add. For a cell being charged, current enters its positive terminal and terminal voltage exceeds emf.',
           'සහායක විද්‍යුත්ගාමක බල එක් කර ප්‍රතිවිරුද්ධ ඒවා අඩු කරන්න. සියලු ශ්‍රේණිගත අභ්‍යන්තර ප්‍රතිරෝධ එක් වේ. ආරෝපණයේදී ධාරාව ධන අග්‍රයෙන් ඇතුළු වන අතර අග්‍ර වෝල්ටීයතාව විද්‍යුත්ගාමක බලයට වැඩිය.',
         ],
         'I = (ε₁ − ε₂)/(R + r₁ + r₂) • V₂ = ε₂ + Ir₂',
+      ],
+      [
+        70,
+        ['Potential across a break in a circuit', 'විවෘත පරිපථයක බිඳුම දෙපස විභව'],
+        [
+          'The path from D to A contains a 5 V cell positive at A. A 4 Ω resistor connects A to B. A 10 V cell positive at B connects B to C. Leave the gap between C and D open and ground D. No current flows, so the internal resistances and the 4 Ω resistor have zero voltage drop. Work from the grounded end to find the potential on either side of the gap.',
+          'D සිට A දක්වා මාර්ගයේ 5 V කෝෂයක ධන අග්‍රය A හි ඇත. A හා B අතර 4 Ω ප්‍රතිරෝධයක් ඇත. B හා C අතර 10 V කෝෂයේ ධන අග්‍රය B හි ඇත. C හා D අතර සම්බන්ධය විවෘතව තබා D භූගත කරන්න. ධාරාවක් නොගලන නිසා අභ්‍යන්තර ප්‍රතිරෝධ හා 4 Ω ප්‍රතිරෝධය හරහා විභව බැස්ම ශූන්‍යය. භූගත අග්‍රයේ සිට බිඳුම දෙපස විභව සොයන්න.',
+        ],
+        'I = 0 ⇒ IR = 0 • Vᴅ = 0 V • Vᴀ = Vʙ = 5 V • Vʙ − Vᴄ = 10 V ⇒ Vᴄ = −5 V • Vᴄ − Vᴅ = −5 V',
+      ],
+      [
+        71,
+        ['Node voltages in a triangular network', 'ත්‍රිකෝණාකාර පරිපථයක සන්ධි විභව'],
+        [
+          'The source between A and C has emf 24 V and internal resistance 1 Ω. Ground A. From C to B a 3 Ω resistor is in parallel with a series path of 4 Ω and 2 Ω. From B to A there is a single 5 Ω resistor. Find the total current, then the potentials at B and C. The 6 V difference between C and B drives 2 A and 1 A in the two paths.',
+          'A හා C අතර කෝෂයේ විද්‍යුත්ගාමක බලය 24 V හා අභ්‍යන්තර ප්‍රතිරෝධය 1 Ω වේ. A භූගත කරන්න. C සිට B දක්වා 3 Ω ප්‍රතිරෝධයකට සමාන්තරව 4 Ω හා 2 Ω ශ්‍රේණිගත යුගලයක් ඇත. B සිට A දක්වා ඇත්තේ 5 Ω ප්‍රතිරෝධයකි. මුළු ධාරාව සොයා B හා C හි විභව සොයන්න. C හා B අතර 6 V විභව අන්තරය නිසා මාර්ග දෙකේ 2 A හා 1 A ගලා යයි.',
+        ],
+        'Rᴄʙ = 3 Ω ∥ 6 Ω = 2 Ω • I = 24/(1 + 2 + 5) = 3 A • Vʙ = 3 × 5 = 15 V • Vᴄ = 24 − 3 × 1 = 21 V • 6/3 + 6/6 = 3 A',
       ],
       [
         77,
@@ -1929,13 +2082,22 @@ export const books: PhysicsBook[] = [
         'I₁ = I₂ + I₃ • Σε − ΣIR = 0',
       ],
       [
-        90,
+        88,
         ['Simultaneous loop equations', 'සමගාමී පුඩු සමීකරණ'],
         [
           'Assign two clockwise mesh currents. For a shared resistor the currents run oppositely, so use their difference. A negative solution indicates that the actual current is opposite to the assumed arrow.',
           'දක්ෂිණාවර්ත පුඩු ධාරා දෙකක් ගන්න. පොදු ප්‍රතිරෝධකයේ ධාරා විරුද්ධ දිශාවලට යන නිසා වෙනස භාවිත කරන්න. ඍණ පිළිතුරක් ලැබේ නම් සැබෑ ධාරාව උපකල්පිත ඊතලයට විරුද්ධය.',
         ],
         'ε₁ = R₁I₁ + R₃(I₁ − I₂) • ε₂ = R₂I₂ + R₃(I₂ − I₁)',
+      ],
+      [
+        90,
+        ['Solving a three-cell circuit', 'කෝෂ තුනක පරිපථයක් විසඳීම'],
+        [
+          'A 6 V cell supplies two branches. The right branch has an opposing 3 V cell and a 2 Ω resistor. The left branch has an aiding 2 V cell and a 4 Ω resistor. Each cell has internal resistance 1 Ω. Let I be the central current and I₁ the right branch current. Multiply the first loop equation by 5 and the second by 3, then add to eliminate I₁. Check the split at the junction before calculating power in the 4 Ω resistor.',
+          '6 V කෝෂයක් ශාඛා දෙකකට ධාරාව සපයයි. දකුණු ශාඛාවේ ප්‍රතිවිරුද්ධව යෙදූ 3 V කෝෂයක් හා 2 Ω ප්‍රතිරෝධයක් ඇත. වම් ශාඛාවේ සහායක 2 V කෝෂයක් හා 4 Ω ප්‍රතිරෝධයක් ඇත. එක් එක් කෝෂයේ අභ්‍යන්තර ප්‍රතිරෝධය 1 Ω වේ. මැද ධාරාව I ද දකුණු ශාඛාවේ ධාරාව I₁ ද ලෙස ගන්න. I₁ ඉවත් කිරීමට පළමු පුඩු සමීකරණය 5 න් හා දෙවැන්න 3 න් ගුණ කර එකතු කරන්න. 4 Ω ප්‍රතිරෝධයේ ක්ෂමතාව සෙවීමට පෙර සන්ධියේ ධාරා බෙදීම පරීක්ෂා කරන්න.',
+        ],
+        '6 − 3 = I + 3I₁ • 6 + 2 = I + 5(I − I₁) • 15 + 24 = 23I ⇒ I = 39/23 A • I₁ = 10/23 A • I − I₁ = 29/23 A • P = 4(29/23)² ≈ 6.36 W',
       ],
       [
         95,
@@ -2071,13 +2233,31 @@ export const books: PhysicsBook[] = [
         'Iₛ = (Vₛ − V𝓏)/Rₛ • Iᴸ = V𝓏/Rᴸ • I𝓏 = Iₛ − Iᴸ',
       ],
       [
-        28,
+        25,
+        ['Power rating of a Zener diode', 'සෙනර් ඩයෝඩයක ක්ෂමතා සීමාව'],
+        [
+          'A reverse-biased Zener diode maintains 12 V while carrying 60 mA. Convert the current to amperes and multiply by the voltage. A 0.5 W device would be overloaded. Choose a rating above the maximum expected dissipation, allowing for temperature.',
+          'පසු නැඹුරු කළ සෙනර් ඩයෝඩයක 60 mA ධාරාවක් ගලන විට එය හරහා විභව අන්තරය 12 V ලෙස පවතී. ධාරාව ඇම්පියරවලට හරවා වෝල්ටීයතාවෙන් ගුණ කරන්න. මෙහිදී 0.5 W ඩයෝඩයක ක්ෂමතා සීමාව ඉක්මවයි. උෂ්ණත්වය ද සලකා උපරිම අපේක්ෂිත ක්ෂමතා හානිය ඉක්මවන අගයක් තෝරන්න.',
+        ],
+        'I = 60 × 10⁻³ A • P = VI = 12 × 0.060 = 0.72 W',
+      ],
+      [
+        26,
         ['Limits of a regulator', 'නියාමකයක සීමා'],
         [
           'Check the minimum Zener current at the largest load current. The no-load case gives maximum Zener dissipation. A forward diode in series with a reverse Zener adds its voltage drop.',
           'වැඩිම භාර ධාරාවේදී සෙනර් ධාරාවේ අවම අගය පරීක්ෂා කරන්න. භාරයක් නැති විට සෙනර් ක්ෂමතා හානිය උපරිමය. පසු නැඹුරු සෙනර් සමග ශ්‍රේණිගත පෙර නැඹුරු ඩයෝඩයේ විභව බැස්ම එක් වේ.',
         ],
         'P𝓏 = V𝓏I𝓏 • 5.0 V + 0.7 V = 5.7 V',
+      ],
+      [
+        28,
+        ['Forward and reverse diode currents', 'ඩයෝඩයක පෙර හා පසු නැඹුරු ධාරා'],
+        [
+          'Connect a diode in series with a 100 Ω resistor and a 12 V supply. An ideal conducting diode leaves all 12 V across the resistor. For a forward-biased silicon diode allow a 0.7 V drop before calculating the current. In reverse bias below breakdown, neglect leakage. The full supply voltage then appears across the diode.',
+          '12 V සැපයුමකට ඩයෝඩයක් හා 100 Ω ප්‍රතිරෝධයක් ශ්‍රේණිගතව යොදන්න. පරිපූර්ණ ඩයෝඩයක් සන්නයනය කරන විට 12 V ම ප්‍රතිරෝධය හරහා පවතී. පෙර නැඹුරු සිලිකන් ඩයෝඩයක් සඳහා ධාරාව සෙවීමට පෙර 0.7 V විභව බැස්ම අඩු කරන්න. බිඳවැටීමට පෙර පසු නැඹුරුවේදී කාන්දු ධාරාව නොසලකා හැරිය විට මුළු සැපයුම් වෝල්ටීයතාවම ඩයෝඩය හරහා පවතී.',
+        ],
+        'I = 12/100 = 120 mA • I = (12 − 0.7)/100 = 113 mA • I ≈ 0 ⇒ Vᵣ ≈ 0, Vᴅ ≈ −12 V',
       ],
       [
         32,
@@ -2107,13 +2287,22 @@ export const books: PhysicsBook[] = [
         'Vᴄᴇ = Vᴄᴄ − IᴄRᴄ • (Vᴄᴄ, 0), (0, Vᴄᴄ/Rᴄ)',
       ],
       [
-        44,
+        43,
         ['Bias and common-emitter amplification', 'නැඹුරුව හා පොදු විමෝචක වර්ධනය'],
         [
           'Increasing base current increases the collector resistor drop and lowers collector voltage. Choose a quiescent voltage near the middle of the useful range to allow both signal swings.',
           'පාදම ධාරාව වැඩි වූ විට සංග්‍රාහක ප්‍රතිරෝධයේ විභව බැස්ම වැඩි වී සංග්‍රාහක විභවය අඩු වේ. සංඥාව දෙපසටම වෙනස් වීමට ප්‍රයෝජනවත් පරාසයේ මැද ආසන්න නිශ්චල විභවයක් තෝරන්න.',
         ],
         'ΔVₒ = −RᴄΔIᴄ • Aᵥ = ΔVₒ/ΔVᵢ',
+      ],
+      [
+        44,
+        ['Choosing resistors for transistor bias', 'ට්‍රාන්සිස්ටරය නැඹුරු කිරීමට ප්‍රතිරෝධ තේරීම'],
+        [
+          'For an NPN transistor on a 12 V supply, set the emitter at 1 V and collector at 6 V. A 0.7 V base–emitter drop puts the base at 1.7 V. With a 1 μA base current and gain of 100, calculate the collector and emitter resistors. For a first estimate of the base divider take 20 μA through both resistors, ignoring the small base current drawn from their junction.',
+          '12 V සැපයුමක් සහිත NPN ට්‍රාන්සිස්ටරයක විමෝචක විභවය 1 V හා සංග්‍රාහක විභවය 6 V ලෙස තබන්න. පාදම හා විමෝචකය අතර විභව බැස්ම 0.7 V නම් පාදමේ විභවය 1.7 V වේ. පාදම් ධාරාව 1 μA හා ධාරා ලාභය 100 විට සංග්‍රාහක හා විමෝචක ප්‍රතිරෝධ සොයන්න. මූලික ඇස්තමේන්තුවට පාදමට ගන්නා කුඩා ධාරාව නොසලකා විභව බෙදුමේ ප්‍රතිරෝධ දෙකෙන්ම 20 μA ගලන බව ගන්න.',
+        ],
+        'Iᴄ = βIʙ = 100 μA • Iᴇ = Iᴄ + Iʙ = 101 μA • Rᴄ = (12 − 6) V / 100 μA = 60 kΩ • Rᴇ = 1 V / 101 μA ≈ 9.9 kΩ • R₁ ≈ (12 − 1.7) V / 20 μA = 515 kΩ • R₂ ≈ 1.7 V / 20 μA = 85 kΩ',
       ],
       [
         47,
@@ -2224,6 +2413,15 @@ export const books: PhysicsBook[] = [
         'Iᴄ = 1 mA, β = 100 ⇒ Iʙ = 10 μA',
       ],
       [
+        85,
+        ['Light threshold of a comparator', 'සංසන්දකයක ආලෝක එළිපත්ත'],
+        [
+          'A 20 kΩ resistor connects the inverting input to +15 V. A light-dependent resistor connects it to −15 V. Two equal resistors hold the non-inverting input at 0 V. Increasing the light reduces the LDR resistance. Below 20 kΩ the inverting input becomes negative, so the output rises to about +13 V and lights the LED. Above 20 kΩ the output is about −13 V.',
+          'ප්‍රතිලෝම ආදානය 20 kΩ ප්‍රතිරෝධයක් හරහා +15 V ටත් ආලෝක සංවේදී ප්‍රතිරෝධයක් හරහා −15 V ටත් සම්බන්ධ වේ. සමාන ප්‍රතිරෝධ දෙකකින් ප්‍රතිලෝම නොවන ආදානය 0 V හි තබයි. ආලෝකය වැඩි වන විට LDR ප්‍රතිරෝධය අඩු වේ. එය 20 kΩ ට අඩු වූ විට ප්‍රතිලෝම ආදාන විභවය ඍණ වන නිසා ප්‍රතිදානය +13 V පමණ දක්වා ඉහළ ගොස් LED එක දැල්වේ. 20 kΩ ට වැඩි විට ප්‍රතිදානය −13 V පමණ වේ.',
+        ],
+        'V₊ = 0 V • V₋ = −15 V + 30 V × Rᴸᴰᴿ/(20 kΩ + Rᴸᴰᴿ) • Rᴸᴰᴿ = 20 kΩ ⇒ V₋ = 0 V',
+      ],
+      [
         89,
         ['Light-dependent control and alarms', 'ආලෝක සංවේදී පාලන හා අනතුරු ඇඟවීම්'],
         [
@@ -2303,13 +2501,25 @@ export const books: PhysicsBook[] = [
         'mg = U + 6πηrvₜ • vₜ = 2r²g(ρₛ − ρ𝒻)/(9η)',
       ],
       [
-        21,
+        20,
         ['Composite wire calculations', 'සංයුක්ත කම්බි ගණනය'],
         [
           'For two vertical wires supporting a rigid bar find tensions by force and moment balance. Calculate each extension independently. A central 100 N load shared equally gives 50 N per wire.',
           'දැඩි දණ්ඩක් දරන සිරස් කම්බි දෙකේ ආතති බල හා ඝූර්ණ සමතුලිතතාවෙන් සොයන්න. විතති වෙන වෙනම ගණනය කරන්න. මධ්‍යයේ 100 N භාරයක් සමව බෙදුණු විට කම්බියකට 50 N ලැබේ.',
         ],
-        'T₁ + T₂ = 100 N • ΔL = TL/(AY) • ½ × 50 × 1.75 × 10⁻³ = 0.04375 J',
+        'T₁ + T₂ = 100 N • T₁ × 0.20 = 100 × 0.10 ⇒ T₁ = T₂ = 50 N • ΔL = TL/(AY) • U = ½TΔL',
+      ],
+      [
+        21,
+        [
+          'Keeping a bar level with steel and brass wires',
+          'වානේ හා පිත්තල කම්බි ආධාරයෙන් දණ්ඩක් තිරස්ව තබා ගැනීම',
+        ],
+        [
+          'Two 2 m wires support the ends of a light 0.20 m bar carrying a central load of 100 N. Each wire supports 50 N. Find the extension and stored energy of the 0.60 mm diameter steel wire with Young modulus 2 × 10¹¹ Pa. For the bar to stay horizontal, the brass wire must extend equally. Its modulus is half that of steel, so its area must be twice as large.',
+          'දිග 0.20 m වූ සැහැල්ලු දණ්ඩක දෙකෙළවර 2 m බැගින් දිග කම්බි දෙකකින් එල්ලා මැදට 100 N භාරයක් යොදයි. එක් කම්බියක් 50 N බැගින් දරයි. විෂ්කම්භය 0.60 mm හා යං මාපාංකය 2 × 10¹¹ Pa වූ වානේ කම්බියේ විතතිය හා ගබඩා වූ ශක්තිය සොයන්න. දණ්ඩ තිරස්ව පැවතීමට පිත්තල කම්බියත් එම ප්‍රමාණයෙන්ම දික් විය යුතුය. පිත්තලවල යං මාපාංකය වානේවල අගයෙන් අඩක් නිසා හරස්කඩ වර්ගඵලය දෙගුණයක් විය යුතුය.',
+        ],
+        'A = π(0.30 × 10⁻³)² ≈ 2.83 × 10⁻⁷ m² • ΔL = 50 × 2/(AY) ≈ 1.77 mm • U = ½FΔL ≈ 0.0442 J • d₂ = √2 × 0.60 mm ≈ 0.85 mm',
       ],
       [
         25,
@@ -2357,13 +2567,22 @@ export const books: PhysicsBook[] = [
         'F = 2γL • W = Fx = 2γLx = γΔA',
       ],
       [
-        39,
+        37,
         ['Bubble at a submerged tube tip', 'ගිලුණු නළ අගක බුබුල'],
         [
           'At maximum pressure a bubble at a circular opening is hemispherical. Add the hydrostatic pressure at the opening to the pressure needed for the curved liquid surface.',
           'වෘත්තාකාර විවරයේ බුබුල අර්ධගෝලීය වන විට අවශ්‍ය පීඩනය උපරිමය. විවරයේ ජලස්ථිතික පීඩනයට වක්‍ර ද්‍රව පෘෂ්ඨයට අවශ්‍ය අතිරික්ත පීඩනය එක් කරන්න.',
         ],
         'p − p₀ = ρgh + 2γ/r • h = 5 mm ⇒ 800 × 10 × 0.005 + 2(0.096)/0.0004 = 520 Pa',
+      ],
+      [
+        39,
+        ['Finding the contact angle from two capillary rises', 'කේශික උස දෙකකින් ස්පර්ශ කෝණය සෙවීම'],
+        [
+          'A liquid of density 800 kg/m³ rises through 6 cm in a tube of radius 0.40 mm. With zero contact angle and g = 10 m/s², balance the upward surface tension force against the weight of the liquid column. In a tube of a different material with the same radius, the same liquid rises 4 cm. Divide the two height equations to find the new contact angle.',
+          'ඝනත්වය 800 kg/m³ වූ ද්‍රවයක් අරය 0.40 mm වූ නළයක 6 cm ඉහළ නගී. ස්පර්ශ කෝණය ශූන්‍ය හා g = 10 m/s² ලෙස ගෙන ඉහළට ඇති පෘෂ්ඨික ආතති බලය ද්‍රව කඳේ බරට සමාන කරන්න. එම අරයම ඇති වෙනත් ද්‍රව්‍යයකින් සෑදූ නළයක එම ද්‍රවය 4 cm ඉහළ නගී. නව ස්පර්ශ කෝණය සෙවීමට උස සඳහා ලැබෙන සමීකරණ දෙක බෙදන්න.',
+        ],
+        '2πrγ cos θ = πr²hρg • γ = h₁ρgr/2 = 0.06 × 800 × 10 × 0.00040/2 = 0.096 N/m • cos θ = h₂/h₁ = 4/6 ⇒ θ ≈ 48.2°',
       ],
       [
         41,
@@ -2526,13 +2745,31 @@ export const books: PhysicsBook[] = [
         'Kₘₐₓ ≈ 2.48 − 2.30 = 0.18 eV • Vₛ ≈ 0.18 V',
       ],
       [
-        40,
+        38,
         ['Radiation balance exercises', 'විකිරණ සමතුලිතතා අභ්‍යාස'],
         [
           'An object at steady temperature absorbs as much power as it emits if radiation is the only exchange. Use the projected area for a parallel incident beam and the full emitting area for a sphere.',
           'ශක්ති හුවමාරුව විකිරණයෙන් පමණක් නම් නියත උෂ්ණත්වයේදී අවශෝෂිත හා විමෝචිත ක්ෂමතා සමානය. සමාන්තර කදම්බයට ප්‍රක්ෂේපිත වර්ගඵලයත් ගෝලයක විමෝචනයට මුළු පෘෂ්ඨයත් ගන්න.',
         ],
         'IπR² = 4πR²σT⁴ ⇒ T = [I/(4σ)]^(1/4)',
+      ],
+      [
+        40,
+        ['Recoil when a photon is absorbed', 'ෆෝටෝනයක් අවශෝෂණයේදී ඇති වන ප්‍රතිචලනය'],
+        [
+          'An initially stationary atom of mass 6.6 × 10⁻²⁶ kg absorbs a photon of energy 9.04 × 10⁻¹⁶ J. By momentum conservation the atom gains the photon momentum. Its recoil speed is much smaller than the speed of light, so use the classical kinetic energy expression. Only a small fraction of the photon energy becomes kinetic energy. The rest increases the internal energy of the atom.',
+          'මුලින් නිශ්චලව ඇති 6.6 × 10⁻²⁶ kg ස්කන්ධයක් සහිත පරමාණුවක් 9.04 × 10⁻¹⁶ J ශක්තියක් ඇති ෆෝටෝනයක් අවශෝෂණය කරයි. ගම්‍යතා සංස්ථිතිය අනුව ෆෝටෝනයේ ගම්‍යතාව පරමාණුවට ලැබේ. ප්‍රතිචලන වේගය ආලෝකයේ වේගයට වඩා ඉතා අඩු බැවින් චාලක ශක්තියට සම්භාව්‍ය සමීකරණය යෙදිය හැකිය. ෆෝටෝන ශක්තියෙන් ඉතා සුළු කොටසක් චාලක ශක්තිය බවට පත් වී ඉතිරිය පරමාණුවේ අභ්‍යන්තර ශක්තිය වැඩි කරයි.',
+        ],
+        'p = E/c ≈ 3.01 × 10⁻²⁴ kg m/s • v = p/M ≈ 45.7 m/s • K = p²/(2M) ≈ 6.88 × 10⁻²³ J • K/E ≈ 7.61 × 10⁻⁸',
+      ],
+      [
+        41,
+        ['Peak wavelength and photon count', 'උපරිම තීව්‍රතාවට අදාළ තරංග ආයාමය හා ෆෝටෝන ගණන'],
+        [
+          'Apply Wien’s displacement law to a black body at 2900 K. Its peak wavelength is in the infrared. In a separate example, a source emits 5 W of monochromatic red light at 700 nm for 5 minutes. Divide the total radiant energy by the energy of one photon to count the photons.',
+          '2900 K උෂ්ණත්වයේ පවතින කෘෂ්ණ වස්තුවකට වීන්ගේ විස්ථාපන නියමය යොදන්න. උපරිම තීව්‍රතාවට අදාළ තරංග ආයාමය අධෝරක්ත කලාපයේ පිහිටයි. තවත් උදාහරණයක 5 W ප්‍රභවයක් විනාඩි 5 ක් පුරා 700 nm තරංග ආයාමය සහිත ඒකවර්ණ රතු ආලෝකය නිකුත් කරයි. ෆෝටෝන ගණන සෙවීමට මුළු විකිරණ ශක්තිය එක් ෆෝටෝනයක ශක්තියෙන් බෙදන්න.',
+        ],
+        'λₘₐₓ = (2.90 × 10⁻³ m K)/2900 K = 1.00 μm • t = 5 × 60 = 300 s • E = Pt = 1500 J • N = Ptλ/(hc) ≈ 5.28 × 10²¹',
       ],
       [
         42,
