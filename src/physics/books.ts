@@ -2456,13 +2456,22 @@ export const books: PhysicsBook[] = [
         'F = kΔL • Y = FL/(AΔL) • k = YA/L',
       ],
       [
-        8,
+        7,
         ['Energy stored in a stretched wire', 'ඇදි කම්බියක ගබඩා ශක්තිය'],
         [
           'The area below a force–extension graph equals work done. In the linear region it is a triangle. Dividing by original volume gives strain energy per unit volume.',
           'බල විතති ප්‍රස්තාරය යට වර්ගඵලය කළ කාර්යයයි. රේඛීය කලාපයේ එය ත්‍රිකෝණයකි. මුල් පරිමාවෙන් බෙදූ විට ඒකක පරිමාවක වික්‍රියා ශක්තිය ලැබේ.',
         ],
         'U = ½FΔL • U/(AL) = ½σε = σ²/(2Y)',
+      ],
+      [
+        9,
+        ['Shear and bulk moduli', 'විරූපණ හා පරිමා මාපාංක'],
+        [
+          'Shear changes the shape of a solid. Uniform pressure changes its volume. Each modulus is the ratio of the corresponding stress to the magnitude of its strain.',
+          'විරූපණ බලයකින් ඝනයක හැඩය වෙනස් වේ. ඒකාකාර පීඩනයකින් එහි පරිමාව වෙනස් වේ. එක් එක් මාපාංකය අදාළ ප්‍රත්‍යාබලය හා වික්‍රියාවේ විශාලත්වය අතර අනුපාතයයි.',
+        ],
+        'G = Fh/(Ax) • K = −V Δp/ΔV',
       ],
       [
         10,
@@ -2483,7 +2492,7 @@ export const books: PhysicsBook[] = [
         'F/A = η dv/dy • F = ηAv/d • [η] = Pa s',
       ],
       [
-        16,
+        15,
         ['Stokes’ law', 'ස්ටෝක්ස් නියමය'],
         [
           'For slow motion of a small sphere in a large volume of viscous fluid, drag is proportional to radius, viscosity and speed. Dimensional analysis gives these powers but cannot give the factor 6π.',
@@ -2492,7 +2501,7 @@ export const books: PhysicsBook[] = [
         'F = 6πηrv • [η] = M L⁻¹ T⁻¹',
       ],
       [
-        19,
+        17,
         ['Terminal speed of a sphere', 'ගෝලයක අන්ත ප්‍රවේගය'],
         [
           'Weight acts downwards. Upthrust and drag act upwards on a sinking sphere. As speed increases, drag increases until acceleration is zero. In the Stokes regime doubling radius quadruples terminal speed.',
@@ -2501,13 +2510,31 @@ export const books: PhysicsBook[] = [
         'mg = U + 6πηrvₜ • vₜ = 2r²g(ρₛ − ρ𝒻)/(9η)',
       ],
       [
-        20,
-        ['Composite wire calculations', 'සංයුක්ත කම්බි ගණනය'],
+        18,
+        ['Coaxial wires and thermal expansion', 'සමක්ෂ කම්බි හා තාප ප්‍රසාරණය'],
         [
-          'For two vertical wires supporting a rigid bar find tensions by force and moment balance. Calculate each extension independently. A central 100 N load shared equally gives 50 N per wire.',
-          'දැඩි දණ්ඩක් දරන සිරස් කම්බි දෙකේ ආතති බල හා ඝූර්ණ සමතුලිතතාවෙන් සොයන්න. විතති වෙන වෙනම ගණනය කරන්න. මධ්‍යයේ 100 N භාරයක් සමව බෙදුණු විට කම්බියකට 50 N ලැබේ.',
+          'When a solid core and a hollow sleeve share a load, use the area of each material separately. For a temperature change, calculate the free thermal expansions before applying the constraint of a common length.',
+          'ඝන මැද දණ්ඩක් හා එය වටා ඇති කුහර නළයක් භාරයක් දරන විට එක් එක් ද්‍රව්‍යයේ හරස්කඩ වර්ගඵල වෙන වෙනම ගන්න. උෂ්ණත්වය වෙනස් වූ විට අවසාන දිග සමාන කිරීමේ කොන්දේසිය යෙදීමට පෙර නිදහස් තාප ප්‍රසාරණ ගණනය කරන්න.',
         ],
-        'T₁ + T₂ = 100 N • T₁ × 0.20 = 100 × 0.10 ⇒ T₁ = T₂ = 50 N • ΔL = TL/(AY) • U = ½TΔL',
+        'A₁ = πr² • A₂ = π(R² − r²) • ΔL = αLΔT',
+      ],
+      [
+        19,
+        ['Viscosity from two terminal speeds', 'ආන්ත වේග දෙකකින් දුස්ස්‍රාවිතාව සෙවීම'],
+        [
+          'An extra upward pull slows a falling sphere. At the new terminal speed the reduction in viscous drag equals the pull.',
+          'අමතර ඉහළට ඇදීමක් නිසා ගිලෙන ගෝලයේ වේගය අඩු වේ. නව ආන්ත වේගයේදී දුස්ස්‍රාවී බලයේ අඩුව අමතර ඇදීමේ බලයට සමානය.',
+        ],
+        'T = 6πηr(v₁ − v₂)',
+      ],
+      [
+        20,
+        ['Copper and iron wires in series', 'ශ්‍රේණිගත තඹ හා යකඩ කම්බි'],
+        [
+          'The same force stretches both parts of the wire. Add their extensions to find the change in total length and their strain energies to find the total work.',
+          'කම්බියේ කොටස් දෙකම දික් කරන්නේ එකම බලයයි. මුළු දිගෙහි වෙනස සෙවීමට විතති එකතු කරන්න. මුළු කාර්යය සෙවීමට වික්‍රියා ශක්ති එකතු කරන්න.',
+        ],
+        'ΔL = F[L₁/(A₁Y₁) + L₂/(A₂Y₂)] • W = ½FΔL',
       ],
       [
         21,
@@ -2550,12 +2577,12 @@ export const books: PhysicsBook[] = [
       ],
       [
         34,
-        ['Capillary graphs and inclination', 'කේශික ප්‍රස්තාර හා ආනතිය'],
+        ['Pressure across two menisci', 'වක්‍ර ද්‍රව පෘෂ්ඨ දෙකක පීඩන වෙනස'],
         [
-          'For a fixed liquid and contact angle plot vertical rise against reciprocal radius. In an inclined tube use the vertical component of the wetted length. The height is unchanged if the tube is sufficiently long.',
-          'එකම ද්‍රවය හා ස්පර්ශ කෝණයට අරයේ පරස්පරයට එරෙහිව සිරස් නැගීම අඳින්න. ආනත නළයක තෙත් දිගේ සිරස් සංරචකය ගන්න. නළය ප්‍රමාණවත් තරම් දිග නම් උස නොවෙනස්ය.',
+          'Mark the pressure just inside each end of the liquid column. A smaller radius of curvature gives a larger pressure jump. Use the vertical separation of the ends to find the hydrostatic pressure difference.',
+          'ද්‍රව කඳේ කෙළවර දෙකේ පෘෂ්ඨවලට ඇතුළතින් පීඩන ලකුණු කරන්න. වක්‍රතා අරය අඩු වන විට පීඩන වෙනස වැඩි වේ. ද්‍රවස්ථිතික පීඩන වෙනස සෙවීමට දෙකෙළවර අතර සිරස් දුර ගන්න.',
         ],
-        'hr = 2γ cos θ/(ρg) • h = L sin α',
+        'Δp = 2γ/R • ρgh = 2γ(1/R₁ ± 1/R₂)',
       ],
       [
         36,
@@ -2568,6 +2595,24 @@ export const books: PhysicsBook[] = [
       ],
       [
         37,
+        ['Rise and radius of curvature', 'කේශික උස හා වක්‍රතා අරය'],
+        [
+          'Distinguish the tube radius r from the radius R of the curved liquid surface. For complete wetting the two are equal.',
+          'නළයේ අරය r හා ද්‍රව පෘෂ්ඨයේ වක්‍රතා අරය R වෙන් කර හඳුනා ගන්න. සම්පූර්ණයෙන් තෙත් වන විට ඒවා සමාන වේ.',
+        ],
+        'r = R cos θ • ρgh = 2γ/R',
+      ],
+      [
+        38,
+        ['Finding the contact angle from two capillary rises', 'කේශික උස දෙකකින් ස්පර්ශ කෝණය සෙවීම'],
+        [
+          'A liquid of density 800 kg/m³ rises through 6 cm in a tube of radius 0.40 mm. With zero contact angle and g = 10 m/s², balance the upward surface tension force against the weight of the liquid column. In a tube of a different material with the same radius, the same liquid rises 4 cm. Divide the two height equations to find the new contact angle.',
+          'ඝනත්වය 800 kg/m³ වූ ද්‍රවයක් අරය 0.40 mm වූ නළයක 6 cm ඉහළ නගී. ස්පර්ශ කෝණය ශූන්‍ය හා g = 10 m/s² ලෙස ගෙන ඉහළට ඇති පෘෂ්ඨික ආතති බලය ද්‍රව කඳේ බරට සමාන කරන්න. එම අරයම ඇති වෙනත් ද්‍රව්‍යයකින් සෑදූ නළයක එම ද්‍රවය 4 cm ඉහළ නගී. නව ස්පර්ශ කෝණය සෙවීමට උස සඳහා ලැබෙන සමීකරණ දෙක බෙදන්න.',
+        ],
+        '2πrγ cos θ = πr²hρg • γ = h₁ρgr/2 = 0.06 × 800 × 10 × 0.00040/2 = 0.096 N/m • cos θ = h₂/h₁ = 4/6 ⇒ θ ≈ 48.2°',
+      ],
+      [
+        39,
         ['Bubble at a submerged tube tip', 'ගිලුණු නළ අගක බුබුල'],
         [
           'At maximum pressure a bubble at a circular opening is hemispherical. Add the hydrostatic pressure at the opening to the pressure needed for the curved liquid surface.',
@@ -2576,13 +2621,13 @@ export const books: PhysicsBook[] = [
         'p − p₀ = ρgh + 2γ/r • h = 5 mm ⇒ 800 × 10 × 0.005 + 2(0.096)/0.0004 = 520 Pa',
       ],
       [
-        39,
-        ['Finding the contact angle from two capillary rises', 'කේශික උස දෙකකින් ස්පර්ශ කෝණය සෙවීම'],
+        40,
+        ['Rise between parallel plates', 'සමාන්තර තහඩු අතර කේශික නැගීම'],
         [
-          'A liquid of density 800 kg/m³ rises through 6 cm in a tube of radius 0.40 mm. With zero contact angle and g = 10 m/s², balance the upward surface tension force against the weight of the liquid column. In a tube of a different material with the same radius, the same liquid rises 4 cm. Divide the two height equations to find the new contact angle.',
-          'ඝනත්වය 800 kg/m³ වූ ද්‍රවයක් අරය 0.40 mm වූ නළයක 6 cm ඉහළ නගී. ස්පර්ශ කෝණය ශූන්‍ය හා g = 10 m/s² ලෙස ගෙන ඉහළට ඇති පෘෂ්ඨික ආතති බලය ද්‍රව කඳේ බරට සමාන කරන්න. එම අරයම ඇති වෙනත් ද්‍රව්‍යයකින් සෑදූ නළයක එම ද්‍රවය 4 cm ඉහළ නගී. නව ස්පර්ශ කෝණය සෙවීමට උස සඳහා ලැබෙන සමීකරණ දෙක බෙදන්න.',
+          'The contact lines on the two facing walls support the weight of the water between the plates. Ignore the short ends when the gap is small compared with the width.',
+          'මුහුණට මුහුණ ඇති තහඩු දෙකේ ස්පර්ශ රේඛා මඟින් තහඩු අතර ඇති ජලයේ බර දරයි. පළලට සාපේක්ෂව පරතරය කුඩා නම් කෙටි කෙළවරවල් නොසලකන්න.',
         ],
-        '2πrγ cos θ = πr²hρg • γ = h₁ρgr/2 = 0.06 × 800 × 10 × 0.00040/2 = 0.096 N/m • cos θ = h₂/h₁ = 4/6 ⇒ θ ≈ 48.2°',
+        '2γL cos θ = ρgLdh',
       ],
       [
         41,

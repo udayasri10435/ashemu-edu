@@ -7,11 +7,11 @@ export const agriculture: Subject = {
   level: 'A/L',
   intro: 'කෘෂි විද්‍යාව · Sinhala-medium examination papers and practice answer sheets.',
 }
-export const courses = {
+export type Course = 'agri' | 'chem'
+export const courses: Record<Course, [string, string]> = {
   agri: ['Agricultural Science', 'කෘෂි විද්‍යාව'],
   chem: ['Chemistry', 'රසායන විද්‍යාව'],
 }
-export type Course = keyof typeof courses
 
 // One entry per source file. Starts are the first question on each Paper I
 // page. Zero marks instructions, data sheets or excluded pages.

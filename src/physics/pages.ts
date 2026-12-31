@@ -1,4 +1,205 @@
 export const pageNotes: Record<string, [string, string, string?][]> = {
+  'properties-of-matter': [
+    [
+      'An applied force can change the size or shape of a solid. An elastic body recovers its original dimensions after unloading. A plastic deformation remains when the force is removed.',
+      'බලයක් යෙදූ විට ඝනයක හැඩය හෝ ප්‍රමාණය වෙනස් විය හැකිය. බලය ඉවත් කළ විට ප්‍රත්‍යාස්ථ වස්තුවක් මුල් තත්ත්වයට එයි. සුවිකාර්ය විකෘතියක් නම් ඉතිරි වේ.',
+    ],
+    [
+      'Imagine cutting a stretched wire across its middle. Each half is in equilibrium because the other half pulls on the cut with force F. The tension is F even though both ends are pulled.',
+      'දෙකෙළවරින් ඇද ඇති කම්බියක් මැදින් කැපූ ලෙස සිතන්න. එක් අර්ධයක් මත අනෙක් අර්ධය කැපුම හරහා F බලයක් යොදන නිසා එය සමතුලිතය. කම්බියේ ආතතිය F වේ.',
+      'T = F',
+    ],
+    [
+      'Tensile stress is the pull per unit original cross-sectional area. Strain compares extension with the original length and has no unit. A longer wire stretches more under the same stress.',
+      'ආතන්‍ය ප්‍රත්‍යාබලය යනු මුල් හරස්කඩ ඒකක වර්ගඵලයක් මත යෙදෙන ඇදීමේ බලයයි. වික්‍රියාව දික් වීම හා මුල් දිග අතර ඒකක රහිත අනුපාතයයි. එකම ද්‍රව්‍යයේ එකම ප්‍රත්‍යාබලය යටතේ දිගු කම්බිය වැඩිපුර දික් වේ.',
+      'σ = F/A • ε = ΔL/L • A = πd²/4',
+    ],
+    [
+      'The gradient of the straight part of the stress–strain curve gives Young’s modulus. On a force–extension graph the slope also depends on the length and area of the specimen.',
+      'ප්‍රත්‍යාබලය හා වික්‍රියාව අතර ප්‍රස්තාරයේ මුල් සරල රේඛාවේ අනුක්‍රමණය යං මාපාංකයයි. බලය හා දික් වීම අතර ප්‍රස්තාරයේ අනුක්‍රමණය කම්බියේ දිග හා හරස්කඩ වර්ගඵලය මත ද රඳා පවතී.',
+      'Y = σ/ε = FL/(AΔL) • F/ΔL = YA/L',
+    ],
+    [
+      'At A the straight line ends. Up to the elastic limit E, unloading still restores the original length. Beyond E the unloading line meets the extension axis at a positive value, the permanent extension.',
+      'A හිදී සමානුපාතික සීමාව අවසන් වේ. ප්‍රත්‍යාස්ථ සීමාව වන E දක්වා බලය ඉවත් කළ විට මුල් දිග ලැබේ. E පසු කර බලය ඉවත් කළ විට රේඛාව දික් වීමේ අක්ෂය කපන අගය ස්ථිර දික් වීමයි.',
+      'F = kx',
+    ],
+    [
+      'At yield a large extension can occur for little change in load. After the maximum load the wire narrows locally and breaks. Work done up to any extension is the area under the force–extension curve.',
+      'යටත් ලක්ෂ්‍යය අසල බලයේ සුළු වෙනසකින් විශාල දික් වීමක් සිදු වේ. උපරිම භාරය ඉක්මවූ විට කම්බිය එක් තැනක සිහින් වී කැඩෙයි. බලය හා දික් වීම අතර වක්‍රය යට වර්ගඵලය කළ කාර්යයයි.',
+      'W = ∫ F dx • W = ½Fx = ½kx²',
+    ],
+    [
+      'For a linear wire, doubling the load quadruples the strain energy. Substitution of Young’s modulus gives energy in terms of either extension or load. Dividing by the initial volume gives energy density.',
+      'රේඛීය සීමාවේදී භාරය දෙගුණ කළ විට ගබඩා වූ ශක්තිය සිව් ගුණ වේ. යං මාපාංකය ආදේශ කළ විට භාරයෙන් හෝ දික් වීමෙන් ශක්තිය සොයා ගත හැකිය. මුල් පරිමාවෙන් බෙදූ විට ශක්ති ඝනත්වය ලැබේ.',
+      'U = YAx²/(2L) = F²L/(2YA) • U/(AL) = ½σε',
+    ],
+    [
+      'Sliding a face sideways through x relative to another face a distance h away produces shear strain x/h. Equal inward pressures on all faces reduce the volume. The minus sign keeps the bulk modulus positive during compression.',
+      'h දුරින් පිහිටි මුහුණත් දෙකෙන් එකක් අනෙකට සාපේක්ෂව x දුරක් පැත්තට විස්ථාපනය කළ විට විරූපණ වික්‍රියාව x/h වේ. සෑම මුහුණතකටම සමාන පීඩනයක් යෙදූ විට පරිමාව අඩු වේ. ඍණ ලකුණ නිසා පරිමා මාපාංකය ධන වේ.',
+      'G = (F/A)/(x/h) • K = −V Δp/ΔV',
+    ],
+    [
+      'Stress depends on the way the force is applied. Pulling normal to a face produces tension, pushing produces compression, and a tangential force changes the angle between adjacent faces. Each modulus compares like types of stress and strain.',
+      'මුහුණතකට ලම්බව ඇදීමෙන් ආතන්‍ය ප්‍රත්‍යාබලයක් ද තෙරපීමෙන් සම්පීඩක ප්‍රත්‍යාබලයක් ද ලැබේ. ස්පර්ශීය බලයකින් යාබද මුහුණත් අතර කෝණය වෙනස් වේ. එක් එක් මාපාංකය සඳහා අදාළ ප්‍රත්‍යාබලය එයට අනුරූප වික්‍රියාවෙන් බෙදන්න.',
+    ],
+    [
+      'Rubber follows different curves on loading and unloading. The area enclosed by the loop on a force–extension graph is the energy dissipated as heat in one cycle. Repeated stretching therefore warms the rubber.',
+      'රබර් පටියක් අදින විට හා මුදාහරින විට ලැබෙන වක්‍ර දෙක වෙනස්ය. බලය හා දික් වීම අතර ප්‍රස්තාරයේ වක්‍ර දෙකෙන් වට වූ වර්ගඵලය එක් චක්‍රයකදී තාපය ලෙස හානි වන ශක්තියයි. නැවත නැවත ඇදීමේදී රබර් රත් වන්නේ එබැවිනි.',
+      'Q = Wᵢₙ − Wₒᵤₜ',
+    ],
+    [
+      'Viscosity is resistance to relative motion between fluid layers. The faster layer pulls its slower neighbour forward and the slower layer pulls the faster one back. These two tangential forces form an action–reaction pair.',
+      'දුස්ස්‍රාවිතාව යනු තරල ස්තර අතර සාපේක්ෂ චලිතයට ඇති ප්‍රතිරෝධයයි. වේගවත් ස්තරය මන්දගාමී ස්තරය ඉදිරියට අදියි. මන්දගාමී ස්තරය වේගවත් ස්තරය පසුපසට අදියි. මේ ස්පර්ශීය බල දෙක ක්‍රියා හා ප්‍රතික්‍රියා යුගලයකි.',
+    ],
+    [
+      'For steady laminar flow in a cylindrical pipe the fluid at the wall is at rest. Speed increases towards the centre, where it is greatest. The gradient of the speed profile measures the change of speed across layers.',
+      'නළයක ස්තරීය සුමට ප්‍රවාහයකදී බිත්තියට ස්පර්ශ වන තරලයේ වේගය ශූන්‍යය. අක්ෂය දෙසට වේගය වැඩි වී අක්ෂයේදී උපරිම වේ. වේග ප්‍රස්තාරයේ අනුක්‍රමණයෙන් ස්තර හරහා වේගය වෙනස් වන ශීඝ්‍රතාව ලැබේ.',
+      'dv/dy ≈ Δv/Δy',
+    ],
+    [
+      'Consider plates of area A a distance d apart. With a linear velocity profile, the force needed to maintain their speed difference is proportional to A and inversely proportional to d. Heating a liquid usually lowers its viscosity.',
+      'වර්ගඵලය A බැගින් වූ තහඩු දෙකක් අතර පරතරය d යැයි ගනිමු. ප්‍රවේගය රේඛීයව වෙනස් වේ නම් වේග වෙනස පවත්වා ගැනීමට අවශ්‍ය බලය A ට අනුලෝමව හා d ට ප්‍රතිලෝමව සමානුපාතික වේ. උණු කිරීමේදී සාමාන්‍යයෙන් ද්‍රවයක දුස්ස්‍රාවිතාව අඩු වේ.',
+      'F = ηA(v₂ − v₁)/d • η = Fd/(AΔv) • 1 Pa s = 1 kg m⁻¹ s⁻¹',
+    ],
+    [
+      'Poiseuille’s law gives the volume passing per second in steady laminar flow through a circular tube. Doubling the radius at fixed pressure difference and length increases the flow rate sixteenfold.',
+      'වෘත්තාකාර නළයක සුමට ස්තරීය ප්‍රවාහයකදී තත්පරයකට ගලා යන පරිමාව පොයිසෙයිල් නියමයෙන් ලැබේ. පීඩන වෙනස හා දිග නියතව තබා අරය දෙගුණ කළ විට පරිමා ප්‍රවාහ ශීඝ්‍රතාව 16 ගුණ වේ.',
+      'Δp = p₁ − p₂ • Q = V/t = πr⁴Δp/(8ηL) • [Q] = L³T⁻¹',
+    ],
+    [
+      'Assume the drag on a slowly moving sphere depends only on radius, viscosity and speed. Matching the powers of mass, length and time gives one power of each. Dimensions alone cannot give the numerical factor 6π.',
+      'සෙමින් චලනය වන ගෝලයක ප්‍රතිරෝධී බලය අරය, දුස්ස්‍රාවිතා සංගුණකය හා වේගය මත පමණක් රඳා පවතී යැයි ගනිමු. ස්කන්ධ, දිග හා කාල මාන සැසඳූ විට එක් එක් රාශියේ බලය එක වේ. මාන විශ්ලේෂණයෙන් පමණක් 6π සංඛ්‍යාත්මක සාධකය නොලැබේ.',
+      'F = kηᵃrᵇvᶜ • a = b = c = 1 • F = 6πηrv',
+    ],
+    [
+      'A dense sphere falls under its weight. Upthrust and drag act upwards. At terminal speed their sum equals the weight. Cancel the common factors to see that the speed varies as the square of the radius.',
+      'ඝනත්වය වැඩි ගෝලයක් ද්‍රවය තුළ වැටෙන විට උඩුකුරු තෙරපුම හා දුස්ස්‍රාවී බලය ඉහළට ක්‍රියා කරයි. ආන්ත වේගයේදී ඒවායේ එකතුව බරට සමාන වේ. පොදු සාධක ඉවත් කළ විට වේගය අරයේ වර්ගයට සමානුපාතික බව පෙනේ.',
+      '(4πr³/3)(ρₛ − ρ𝒻)g = 6πηrvₜ • vₜ = 2r²(ρₛ − ρ𝒻)g/(9η)',
+    ],
+    [
+      'At release the drag is zero and acceleration is greatest. As the sphere speeds up, drag increases and acceleration falls towards zero. The velocity graph flattens while the displacement graph approaches a straight line of slope vₜ.',
+      'මුදාහරින විට දුස්ස්‍රාවී බලය ශූන්‍ය වන අතර ත්වරණය උපරිම වේ. වේගය වැඩි වෙද්දී ප්‍රතිරෝධය වැඩි වී ත්වරණය ශූන්‍යයට ළඟා වේ. ප්‍රවේග කාල වක්‍රය තිරස් වෙද්දී විස්ථාපන කාල වක්‍රය vₜ අනුක්‍රමණය සහිත සරල රේඛාවකට ළඟා වේ.',
+      'ma = mg − U − 6πηrv',
+    ],
+    [
+      'Parallel wires of equal length have equal extension under a common rigid support. Their loads divide in proportion to AY. For radii 10 mm and 15 mm and moduli 1.0 × 10¹¹ Pa and 1.2 × 10¹¹ Pa, subtract the inner area of the annulus before taking the ratio. On heating, the free expansions differ by 1 mm.',
+      'එකම දෘඪ ආධාරකයකට සමාන්තරව සවි කළ සමාන දිග කම්බි දෙකක විතති සමාන වේ. භාරය AY අගයන්ට සමානුපාතිකව බෙදේ. වළයාකාර කොටසේ වර්ගඵලය සෙවීමට පිටත වෘත්තයෙන් ඇතුළත වෘත්තය අඩු කරන්න. රත් කළ විට නිදහස් ප්‍රසාරණ දෙකේ වෙනස 1 mm වේ.',
+      'Fₐ/Fᵦ = 10²/[1.2(15² − 10²)] = 2/3 • ΔL = αLΔT • ΔLₐ = 2 mm • ΔLᵦ = 1 mm',
+    ],
+    [
+      'Compare the same sphere at two steady speeds. A 0.1 kg block on a horizontal surface with friction coefficient 0.4 gives a string tension of 0.4 N. Subtracting the force balances cancels the weight and upthrust. The speed difference determines the viscosity.',
+      'එකම ගෝලය නියත වේග දෙකකින් යන අවස්ථා සසඳන්න. ඝර්ෂණ සංගුණකය 0.4 වූ තිරස් පෘෂ්ඨයක 0.1 kg කුට්ටියක් නිසා තන්තුවේ ආතතිය 0.4 N වේ. බල සමීකරණ දෙක අඩු කළ විට බර හා උඩුකුරු තෙරපුම ඉවත් වේ. වේග වෙනසෙන් දුස්ස්‍රාවිතා සංගුණකය සොයන්න.',
+      'T = μmg = 0.4 N • T = 6πηr(v₁ − v₂) • η = 0.4/(6π × 0.02 × 1.5) ≈ 0.707 Pa s',
+    ],
+    [
+      'Copper and iron wires joined in series carry the same tension. Their extensions add to 10 mm. The ratio of L/(AY) for copper and iron is 13 to 7, giving extensions of 6.5 mm and 3.5 mm. Their stored energies add to 3.25 J.',
+      'ශ්‍රේණිගතව සම්බන්ධ කළ තඹ හා යකඩ කම්බි දෙකෙහි ආතතිය සමානය. මුළු විතතිය 10 mm වේ. තඹ හා යකඩ සඳහා L/(AY) අනුපාතය 13 ට 7 බැවින් විතති පිළිවෙළින් 6.5 mm හා 3.5 mm වේ. මුළු ශක්තිය 3.25 J වේ.',
+      'x₁/x₂ = 13/7 • F = 650 N • U₁ = ½ × 650 × 0.0065 = 2.1125 J • U₂ = 1.1375 J',
+    ],
+    [
+      'For a central load, taking moments about either wire gives 50 N at the other. Equal extension requires equal values of AY for equal wire lengths. If instead the diameters are fixed, move the load towards the stiffer wire so it carries the larger share.',
+      'භාරය මැද තැබූ විට එක් කම්බියක් වටා ඝූර්ණ ගැනීමෙන් අනෙක් කම්බියේ ආතතිය 50 N බව ලැබේ. දිග සමාන නම් සමාන විතති සඳහා AY අගයන් සමාන විය යුතුය. විෂ්කම්භ නියත විට වැඩි දෘඪතාව ඇති කම්බිය වැඩි භාරයක් දරන සේ භාරය එදෙසට ගෙන යන්න.',
+      'T₁ + T₂ = 100 N • 0.20T₂ = 0.10 × 100 • T₁/T₂ = A₁Y₁/(A₂Y₂)',
+    ],
+    [
+      'Within a liquid the molecular attractions on a molecule balance on average. At the free surface there are fewer neighbours above it. Bringing more molecules to the surface requires work, so the surface tends to contract.',
+      'ද්‍රවය තුළ අණුවක් මත ඇති ආකර්ෂණ බල සාමාන්‍යයෙන් තුලනය වේ. නිදහස් පෘෂ්ඨයේ අණුවකට ඉහළින් ඇති අසල්වැසි අණු අඩුය. තවත් අණු පෘෂ්ඨයට ගෙන ඒමට කාර්යය කළ යුතු නිසා පෘෂ්ඨය හැකිළීමට නැඹුරු වේ.',
+    ],
+    [
+      'Draw an imaginary line on a liquid surface. The liquid on either side pulls the other at right angles to this line, tangentially to the surface. Surface tension is this force per unit length of the line.',
+      'ද්‍රව පෘෂ්ඨයේ මනඃකල්පිත රේඛාවක් අඳින්න. එහි දෙපස ඇති ද්‍රව කොටස් රේඛාවට ලම්බව පෘෂ්ඨයට ස්පර්ශීය දිශාවට එකිනෙක අදිති. රේඛාවේ ඒකක දිගකට ඇති මේ බලය පෘෂ්ඨික ආතතියයි.',
+      'γ = F/L • F = γL • [γ] = N m⁻¹',
+    ],
+    [
+      'Measure the contact angle through the liquid between the solid wall and the tangent to the liquid surface. An acute angle produces a concave meniscus at a vertical wall. An obtuse angle produces a convex one.',
+      'ඝන බිත්තිය හා ද්‍රව පෘෂ්ඨයට ඇඳි ස්පර්ශකය අතර කෝණය ද්‍රවය තුළින් මනින්න. මේ ස්පර්ශ කෝණය සුළු කෝණයක් නම් අවතල පෘෂ්ඨයක් ද මහා කෝණයක් නම් උත්තල පෘෂ්ඨයක් ද ලැබේ.',
+      'θ < 90° ⇒ cos θ > 0 • θ > 90° ⇒ cos θ < 0',
+    ],
+    [
+      'Cohesion acts between molecules of the same substance. Adhesion acts between unlike substances. Wetting depends on the liquid, the solid and the surrounding medium. Grease on the wall can change the observed angle.',
+      'එකම ද්‍රව්‍යයේ අණු අතර සංසක්ත බල ද වෙනස් ද්‍රව්‍යවල අණු අතර ආසක්ත බල ද ක්‍රියා කරයි. තෙත් වීම ද්‍රවය, ඝනය හා වටපිට මාධ්‍යය මත රඳා පවතී. බිත්තියේ තෙල් තැවරීමෙන් ස්පර්ශ කෝණය වෙනස් විය හැකිය.',
+    ],
+    [
+      'At a flat interface the pressures just on either side are equal. Curvature changes the balance. A drop and an air bubble in a liquid have one interface each. A soap bubble has an inner and an outer interface.',
+      'සමතල අතුරු මුහුණතක් දෙපස ඊට ඉතා ආසන්න පීඩන සමානය. වක්‍රතාව නිසා මේ සමතුලිතතාව වෙනස් වේ. ද්‍රව බිඳුවකට හා ද්‍රවයක් තුළ වායු බුබුළකට ඇත්තේ එක් අතුරු මුහුණත බැගිනි. සබන් බුබුළකට ඇතුළත හා පිටත පෘෂ්ඨ දෙකක් ඇත.',
+    ],
+    [
+      'Imagine a spherical drop cut into hemispheres. Tension acts around the circumference of the cut. Pressure acts over the projected disc. Balance these forces to get the internal pressure above the outside pressure.',
+      'ගෝලාකාර බිඳුවක් අර්ධ ගෝල දෙකකට කැපූ ලෙස සිතන්න. කැපුමේ පරිධිය දිගේ පෘෂ්ඨික ආතති බලය ක්‍රියා කරයි. පීඩන වෙනසට අදාළ වර්ගඵලය වෘත්තාකාර කැපුමේ වර්ගඵලයයි. බල සමතුලිත කිරීමෙන් අතිරික්ත පීඩනය ලැබේ.',
+      'Δp × πR² = γ × 2πR • Δp = 2γ/R',
+    ],
+    [
+      'A graph of excess pressure against radius is a decreasing hyperbola. Plotting excess pressure against reciprocal radius gives a straight line through the origin. At the same radius a thin soap bubble has twice the pressure difference of a drop with the same surface tension.',
+      'අතිරික්ත පීඩනය අරයට එරෙහිව ඇඳි විට අඩුවන වක්‍රයක් ලැබේ. අරයේ පරස්පරයට එරෙහිව ඇඳි විට මූලය හරහා යන සරල රේඛාවකි. අරය හා පෘෂ්ඨික ආතතිය සමාන විට සබන් බුබුළක පීඩන වෙනස බිඳුවක අගය මෙන් දෙගුණයකි.',
+      'Δp = 2γ/R • Δpₛₒₐₚ = 4γ/R',
+    ],
+    [
+      'A smaller soap bubble has the higher internal pressure. If two bubbles are connected, air initially flows towards the larger one. In a narrow glass tube a wetting liquid rises above the reservoir level while a non-wetting liquid is depressed.',
+      'කුඩා සබන් බුබුළේ අභ්‍යන්තර පීඩනය වැඩිය. බුබුළු දෙකක් සම්බන්ධ කළ විට මුලින් වාතය විශාල බුබුළ දෙසට ගලයි. පටු වීදුරු නළයක වීදුරු තෙත් කරන ද්‍රවයක් පිටත මට්ටමට වඩා ඉහළ යයි. තෙත් නොකරන ද්‍රවයක් පහළ යයි.',
+      'p₁ − p₂ = 4γ(1/R₁ − 1/R₂)',
+    ],
+    [
+      'For a capillary tube of radius r, only the vertical components of the surface forces support the liquid. Horizontal components cancel around the rim. Equate the upward force to the weight of the raised liquid column.',
+      'අරය r වූ කේශික නළයක ද්‍රවය දරන්නේ පෘෂ්ඨික බලවල සිරස් සංරචක පමණි. වටය දිගේ තිරස් සංරචක අවලංගු වේ. ඉහළට ඇති බලය ඉහළ නැගි ද්‍රව කඳේ බරට සමාන කරන්න.',
+      '2πrγ cos θ = πr²hρg • h = 2γ cos θ/(ρgr)',
+    ],
+    [
+      'For a wetting liquid, the pressure immediately below a concave meniscus is less than atmospheric pressure. Going down a vertical distance h adds ρgh to the pressure. At the level of the outside surface this restores atmospheric pressure.',
+      'අවතල ද්‍රව පෘෂ්ඨයට යටින් පීඩනය වායුගෝලීය පීඩනයට වඩා අඩුය. සිරස්ව h දුරක් පහළට යන විට පීඩනය ρgh ප්‍රමාණයකින් වැඩි වේ. පිටත ද්‍රව මට්ටමේදී යළි වායුගෝලීය පීඩනය ලැබේ.',
+      'p = p₀ − 2γ/R • p + ρgh = p₀ • R = r/cos θ',
+    ],
+    [
+      'Trace the pressure down a suspended column with two menisci curving the same way. Subtract the upper pressure jump, add the hydrostatic increase and add the lower jump to return to atmospheric pressure. The upper meniscus must be more sharply curved.',
+      'එකම දිශාවට වක්‍ර වූ පෘෂ්ඨ දෙකක් අතර රැඳුණු ද්‍රව කඳක ඉහළ සිට පහළට පීඩනය සලකන්න. ඉහළ පෘෂ්ඨයේ පීඩන අඩුව අඩු කර, ද්‍රව කඳෙහි හා පහළ පෘෂ්ඨයේ පීඩන වැඩිවීම් එකතු කළ විට නැවත වායුගෝලීය පීඩනය ලැබේ. ඉහළ පෘෂ්ඨයේ වක්‍රතා අරය කුඩාය.',
+      'ρgh = 2γ(1/R₁ − 1/R₂) • R₁ < R₂',
+    ],
+    [
+      'A flat lower surface contributes no pressure difference. If it bulges downwards, both curved surfaces can support the column. With complete wetting at the top and a hemispherical lower end the greatest possible height is twice the usual capillary rise.',
+      'පහළ පෘෂ්ඨය සමතල නම් එහි පීඩන වෙනස ශූන්‍යය. එය පහළට නෙරා ඇත්නම් වක්‍ර පෘෂ්ඨ දෙකම ද්‍රව කඳ දැරීමට දායක වේ. ඉහළදී පූර්ණ තෙත් වීමත් පහළදී අර්ධ ගෝලාකාර පෘෂ්ඨයකුත් ඇති විට උපරිම උස සාමාන්‍ය කේශික උස මෙන් දෙගුණයකි.',
+      'ρgh = 2γ(1/R₁ + 1/R₂) • hₘₐₓ = 4γ/(ρgr)',
+    ],
+    [
+      'At the open lower end of the tube the curved surface can change shape as the column height changes. Its smallest possible radius of curvature is the radius of the tube. The greatest pressure jump occurs when the surface is hemispherical.',
+      'නළයේ පහළ විවෘත කෙළවරේ ද්‍රව පෘෂ්ඨයේ හැඩය ද්‍රව කඳේ උස සමඟ වෙනස් විය හැකිය. වක්‍රතා අරයේ අවම අගය නළයේ අරයයි. පෘෂ්ඨය අර්ධ ගෝලාකාර වූ විට පීඩන වෙනස උපරිම වේ.',
+      'R ≥ r • Δpₘₐₓ = 2γ/r',
+    ],
+    [
+      'A soap film pulls on a movable wire of length L from both faces. Moving the wire out by x increases the total area by 2Lx. At constant temperature, work per unit increase of area equals surface tension.',
+      'සබන් පටලයේ මුහුණත් දෙකම දිග L වන චලනය කළ හැකි කම්බිය මත බල යොදයි. කම්බිය x දුරක් පිටතට ගෙන ගිය විට මුළු වර්ගඵලය 2Lx කින් වැඩි වේ. නියත උෂ්ණත්වයේදී ඒකක වර්ගඵල වැඩිවීමකට කළ කාර්යය පෘෂ්ඨික ආතතියයි.',
+      'F = 2γL • ΔW = 2γLx = γΔA • 1 J m⁻² = 1 N m⁻¹',
+    ],
+    [
+      'For a fully wetted rectangular plate 5 cm wide and 0.5 cm thick the contact length is its perimeter, 11 cm. For an object supported along a 6 cm contact line, divide the maximum upward force by g to obtain the maximum supported mass, neglecting buoyancy.',
+      'පළල 5 cm හා ඝනකම 0.5 cm වූ සම්පූර්ණයෙන් තෙත්වූ තහඩුවක ස්පර්ශ රේඛාවේ දිග එහි පරිමිතිය වන 11 cm ය. ස්පර්ශ රේඛාව 6 cm වූ වස්තුවකට උඩුකුරු තෙරපුම නොසලකා උපරිම ඉහළ බලය g න් බෙදූ විට දැරිය හැකි උපරිම ස්කන්ධය ලැබේ.',
+      'γ = 0.072 N/m • F = 0.072 × 0.11 = 7.92 mN • m = 0.072 × 0.06/10 = 432 mg',
+    ],
+    [
+      'For complete wetting, water in a tube of radius 0.5 mm rises 28.8 mm. For a second liquid with contact angle 60°, radius 0.2 mm and surface tension 0.062 N/m, the radius of curvature is 0.4 mm. Use the liquid density when calculating the height.',
+      'සම්පූර්ණයෙන් තෙත් වන විට අරය 0.5 mm වූ නළයක ජලය 28.8 mm ඉහළ නගී. ස්පර්ශ කෝණය 60° ද නළයේ අරය 0.2 mm ද පෘෂ්ඨික ආතතිය 0.062 N/m ද වන දෙවැනි ද්‍රවයේ වක්‍රතා අරය 0.4 mm වේ. උස ගණනයට ද්‍රවයේ ඝනත්වය යොදන්න.',
+      'h = 2 × 0.072/(1000 × 10 × 0.0005) • R = r/cos 60° = 0.4 mm • ρ = 800 kg/m³ ⇒ h = 38.75 mm',
+    ],
+    [
+      'The liquid of density 800 kg/m³ initially wets a tube of radius 0.40 mm completely and rises 6 cm. In another tube of equal radius, the rise is 4 cm. Divide the two height equations to cancel the radius, surface tension and density.',
+      'ඝනත්වය 800 kg/m³ වූ ද්‍රවයක් මුලදී අරය 0.40 mm වූ නළය සම්පූර්ණයෙන් තෙත් කර 6 cm ඉහළ නගී. අරය සමාන වෙනත් නළයකදී උස 4 cm වේ. උස සඳහා සමීකරණ දෙක බෙදූ විට අරය, පෘෂ්ඨික ආතතිය හා ඝනත්වය අවලංගු වේ.',
+      'γ = h₁ρgr/2 = 0.096 N/m • cos θ = h₂/h₁ = 2/3 • θ ≈ 48.2° • R = r/cos θ = 0.60 mm',
+    ],
+    [
+      'When air is blown through the same tube with its lower end 5 mm below the surface, the pressure must overcome both the 40 Pa liquid head and the pressure jump at the air–liquid boundary. A hemisphere at the tip needs the highest pressure.',
+      'එම නළයේ පහළ කෙළවර ද්‍රව මට්ටමට 5 mm පහළින් තබා වාතය පිඹින විට ද්‍රව කඳෙන් ලැබෙන 40 Pa පීඩනය හා වාත ද්‍රව අතුරු මුහුණතේ පීඩන වෙනස යන දෙකම ඉක්මවිය යුතුය. බුබුළ අර්ධ ගෝලාකාර වන විට අවශ්‍ය පීඩනය උපරිම වේ.',
+      'p − p₀ = ρgh + 2γ/r = 40 + 480 = 520 Pa',
+    ],
+    [
+      'Water rises between two clean vertical glass plates 10 cm wide and 1 mm apart. There are two long contact lines. Equating the upward force to the weight shows that the width cancels. Halving the separation would double the rise.',
+      'පළල 10 cm බැගින් වූ සිරස් පිරිසිදු වීදුරු තහඩු දෙකක් අතර පරතරය 1 mm ය. දිගු ස්පර්ශ රේඛා දෙකක් ඇත. ඉහළට යෙදෙන බලය ජල කඳේ බරට සමාන කළ විට පළල අවලංගු වේ. පරතරය අඩක් කළහොත් උස දෙගුණ වේ.',
+      'F = 2γL = 0.0144 N • ρgLdh = 2γL • h = 2γ/(ρgd) = 14.4 mm',
+    ],
+    [
+      'A soap bubble at the upper end increases the air pressure by 112 Pa, opposing a 288 Pa capillary pressure. The net pressure supports 1.76 cm of water. In the inverted arrangement, equal meniscus jumps cancel. The bubble pressure alone balances a 3 cm column.',
+      'ඉහළ කෙළවරේ සබන් බුබුළ වායු පීඩනය 112 Pa කින් වැඩි කරන නිසා 288 Pa කේශික පීඩනයට විරුද්ධව ක්‍රියා කරයි. ශුද්ධ පීඩනයෙන් 1.76 cm ජල කඳක් දැරිය හැකිය. පෙරළූ සැකැස්මේ පෘෂ්ඨ දෙකේ සමාන පීඩන වෙනස්කම් අවලංගු වේ. 3 cm ජල කඳ දරන්නේ බුබුළේ අතිරික්ත පීඩනයෙනි.',
+      'h = (288 − 112)/10⁴ m • 4γ/R = ρgh • γ = 1000 × 10 × 0.03 × 0.002/4 = 0.15 N/m',
+    ],
+  ],
   measurement: [
     [
       'Use a model to connect observations of matter and energy. A prediction must be testable by an independent experiment.',

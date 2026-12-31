@@ -6,6 +6,7 @@ test('Individual page explanations can be found by number, formula and either la
   for (const [id, count] of [
     ['measurement', 12],
     ['electric-fields', 51],
+    ['properties-of-matter', 41],
   ]) {
     for (let n = 1; n <= count; n++) {
       const details = findPhysics('#' + n, '', id)[0].sections[0].details
@@ -21,6 +22,13 @@ test('Individual page explanations can be found by number, formula and either la
         m.sections.some((s) => s.details.some((d) => d.page === 34)),
       ),
     )
+  const lookup = (q) => findPhysics(q, '', 'properties-of-matter')[0].sections[0]
+  assert.match(lookup('#20').title[0], /series/)
+  assert.match(lookup('#21').title[0], /bar/)
+  assert.equal(lookup('වළයාකාර කොටසේ').details[0].page, 18)
+  assert.equal(lookup('Poiseuille').details[0].page, 14)
+  assert.equal(lookup('38.75 mm').details[0].page, 37)
+  assert.equal(lookup('520 Pa').details[0].page, 39)
 })
 
 test('All eleven Physics books have continuous, bilingual topic ranges', () => {

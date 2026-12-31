@@ -68,7 +68,7 @@ export default function Questionnaires() {
       }
     >
       <nav className="buttons mb-6" aria-label={t('Subject')}>
-        {['', 'agri', 'chem'].map((id) => (
+        {(['', 'agri', 'chem'] as const).map((id) => (
           <Link
             key={id}
             className="chip"
@@ -76,7 +76,7 @@ export default function Questionnaires() {
             aria-pressed={course === id}
             to={'/questionnaires' + (id ? '/' + id : '')}
           >
-            {id ? say(...(courses[id as keyof typeof courses] as [string, string])) : t('All subjects')}
+            {id ? say(...courses[id]) : t('All subjects')}
           </Link>
         ))}
       </nav>
@@ -87,7 +87,7 @@ export default function Questionnaires() {
             saved = count || writing(sheet) || sheet.page
           return (
             <Link key={p.url} to={p.url} className="panel course interactive qp-card">
-              <small>{say(...(courses[p.course] as [string, string]))}</small>
+              <small>{say(...courses[p.course])}</small>
               <h2>{p.year}</h2>
               <p>
                 {p.total} MCQ · {p.pages.length} {say('pages', 'පිටු')}
@@ -133,7 +133,7 @@ function Attempt({ paper: p, storage }: { paper: PaperSet; storage: string }) {
   const { n, kind, first, last } = current
   const written = p.pages.filter((page) => page.kind === 'written')
   const mcqs = Array.from({ length: p.total }, (_, i) => i + 1)
-  const title = say(...(courses[p.course] as [string, string])) + ' · ' + p.year
+  const title = say(...courses[p.course]) + ' · ' + p.year
   const label = (page: typeof current) =>
     say('Page ', 'පිටුව ') +
     page.n +
@@ -152,12 +152,20 @@ function Attempt({ paper: p, storage }: { paper: PaperSet; storage: string }) {
       fail(true)
     }
   }
-  function go(page: number, reset = false) {
+  function go(page: number, reset = false, question?: number) {
     if (!p.pages[page]) return
     save({ ...(reset ? emptySheet() : sheet), page })
     setBroken(false)
     show('')
-    requestAnimationFrame(() => top.current?.scrollIntoView({ block: 'start' }))
+    requestAnimationFrame(() => {
+      const target = question && document.getElementById('qp-q' + question)
+      if (target) {
+        target.focus({ preventScroll: true })
+        target.scrollIntoView({ block: 'nearest' })
+      } else {
+        top.current?.scrollIntoView({ block: 'start' })
+      }
+    })
   }
   function choose(q: number, value: number) {
     const choices = { ...sheet.choices }
@@ -293,7 +301,7 @@ function Attempt({ paper: p, storage }: { paper: PaperSet; storage: string }) {
             />
           )}
         </div>
-        <aside className="panel qp-sheet">
+        <aside key={'answers-' + n} className="panel qp-sheet">
           <h3>{label(current)}</h3>
           <small aria-live="polite">{status}</small>
           <progress
@@ -311,7 +319,7 @@ function Attempt({ paper: p, storage }: { paper: PaperSet; storage: string }) {
               </p>
               <div className="qp-choices">
                 {mcqs.slice(first - 1, last).map((q) => (
-                  <div key={q} role="group" aria-label={'Q' + q}>
+                  <div key={q} id={'qp-q' + q} tabIndex={-1} role="group" aria-label={'Q' + q}>
                     <strong>{q}</strong>
                     {[1, 2, 3, 4, 5].map((v) => (
                       <button key={v} aria-pressed={sheet.choices[q] === v} onClick={() => choose(q, v)}>
@@ -387,7 +395,13 @@ function Attempt({ paper: p, storage }: { paper: PaperSet; storage: string }) {
               <button
                 key={q}
                 data-answered={!!sheet.choices[q]}
-                onClick={() => go(p.pages.findIndex((page) => page.first <= q && page.last >= q))}
+                onClick={() =>
+                  go(
+                    p.pages.findIndex((page) => page.first <= q && page.last >= q),
+                    false,
+                    q,
+                  )
+                }
               >
                 {q}. <b>{sheet.choices[q] || '—'}</b>
               </button>

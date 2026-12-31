@@ -79,6 +79,12 @@
   grid-template-columns: 1.8rem repeat(5, minmax(0, 1fr));
   align-items: center;
   gap: 0.35rem;
+  scroll-margin-block: 6px;
+}
+.qp-choices > div:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 9px;
 }
 .qp-choices button,
 .qp-review button {
