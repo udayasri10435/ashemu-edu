@@ -104,6 +104,17 @@ returning a.id, a.role;
 
 Reapply migrations and redeploy the function when changing shared schemas, course data or gateway code. GitHub Actions only deploys the frontend.
 
+## Enable Google sign-in
+
+The login and registration forms check the hosted Supabase Google provider when opened or refocused. Both use the existing student account and progress service. A student ID has no matching Google email and stays a separate account. Students with an ID should keep using that ID for their saved work.
+
+1. In the education project's [Google Auth Platform](https://console.cloud.google.com/auth/clients), configure the app and its audience. Create a **Web application** OAuth client. For this Pages deployment the JavaScript origin is `https://udayasri10435.github.io`. Use the exact Supabase callback `https://PROJECT_REF.supabase.co/auth/v1/callback` for the authorized redirect URI, replacing `PROJECT_REF` with the project's reference.
+2. In Supabase **Authentication → Sign In / Providers → Google**, enable Google and save the client ID and client secret privately. Keep the secret out of Git, GitHub Pages, Vite and the learning function. Verify the Supabase site URL and redirect allowlist contain the full Pages base URL ending in `/ashemu-edu/`. See [Supabase's Google setup guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
+3. Deploy the updated learning function and Pages build once. The browser derives the Auth endpoint from the gateway origin, so a custom reverse proxy must also serve Supabase Auth at `/auth/v1/`. Setting up Google later requires no rebuild. Follow [Google's audience settings](https://console.cloud.google.com/auth/audience) to make the app available to the intended students.
+4. Test **Continue with Google** on `#/login` or `#/register` in the same tab. Verify the dashboard, save progress, sign out and return with the same Google account. Also cancel once and verify that password login still works. The [PKCE flow](https://supabase.com/docs/guides/auth/sessions/pkce-flow) keeps a temporary verifier in tab storage and the gateway returns only the ASHEMU session.
+
+The localized button uses Google's [official light theme asset](https://developers.google.com/identity/branding-guidelines).
+
 ## Enable live tutoring
 
 Review the [OpenAI guidance for serving minors](https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance) and [data controls](https://developers.openai.com/api/docs/guides/your-data) before enabling AI. Establish a process for student consent, supervision, incident response and requests to remove data. Do not process personal information for children under 13 or the applicable digital consent age without the required zero data retention configuration. The application does not verify age. Leave remote tutoring disabled if the deployment cannot meet those requirements.

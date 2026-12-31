@@ -1,24 +1,5 @@
 export const endpoint = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
 
-// Confirmation links can return hash parameters in any order. Discard provider
-// tokens before HashRouter reads the URL and always require a fresh sign-in.
-function readConfirmation() {
-  if (!location.hash || location.hash.startsWith('#/')) return ''
-  const params = new URLSearchParams(location.hash.slice(1))
-  const failed = params.has('error') || params.has('error_code') || params.has('error_description')
-  if (
-    !failed &&
-    !params.has('access_token') &&
-    !params.has('refresh_token') &&
-    !params.has('token_type')
-  )
-    return ''
-  history.replaceState(null, '', location.pathname + '#/login')
-  return failed
-    ? 'This link is invalid or expired. If you already confirmed your email, sign in below.'
-    : 'Sign in with your email and password to continue.'
-}
-export const confirmation = readConfirmation()
 type Session = { token: string; refresh: string; expires: number }
 let session: Session | null = null
 try {
@@ -68,3 +49,75 @@ export async function login(action: string, identifier: string, password: string
   remember(result)
   return true
 }
+
+const googleKey = 'ashemu-google-pkce'
+function base64url(bytes: Uint8Array) {
+  return btoa(String.fromCharCode(...bytes))
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replace(/=+$/, '')
+}
+
+export async function startGoogle() {
+  const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)))
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
+  const url = new URL('/auth/v1/authorize', new URL(endpoint!, location.origin))
+  url.search = new URLSearchParams({
+    provider: 'google',
+    prompt: 'select_account',
+    redirect_to: location.origin + location.pathname,
+    code_challenge: base64url(new Uint8Array(digest)),
+    code_challenge_method: 's256',
+  }).toString()
+  sessionStorage.setItem(googleKey, JSON.stringify({ verifier, started: Date.now() }))
+  location.assign(url)
+}
+
+// Consume the callback before HashRouter starts. Never use tokens from the URL
+// as a session, including those from email confirmation links.
+function readCallback(): { confirmation?: string; exchange?: () => Promise<void> } {
+  const query = new URLSearchParams(location.search)
+  const hash = new URLSearchParams(location.hash.startsWith('#/') ? '' : location.hash.slice(1))
+  const has = (key: string) => query.has(key) || hash.has(key)
+  const failed = ['error', 'error_code', 'error_description'].some(has)
+  const tokens = ['access_token', 'refresh_token', 'token_type'].some(has)
+  if (!failed && !tokens && !query.has('code')) return {}
+  history.replaceState(null, '', location.pathname + '#/login')
+  let attempt
+  try {
+    const stored = sessionStorage.getItem(googleKey)
+    sessionStorage.removeItem(googleKey)
+    if (stored) attempt = JSON.parse(stored)
+  } catch {
+    // Without the original verifier, a callback cannot establish a session.
+  }
+  if (query.has('code') || (failed && attempt)) {
+    const code = query.get('code')
+    const age = Date.now() - attempt?.started
+    if (failed && (query.get('error') || hash.get('error')) === 'access_denied')
+      return { confirmation: 'Google sign-in was cancelled.' }
+    if (
+      failed ||
+      tokens ||
+      !endpoint ||
+      signedIn() ||
+      !code ||
+      !attempt?.verifier ||
+      !(age >= 0 && age < 10 * 60_000)
+    )
+      return { confirmation: 'Google sign-in could not finish. Try again in this tab.' }
+    const verifier = attempt.verifier
+    return {
+      exchange: async () => {
+        const result = await api<Session>('google-login', { code, verifier }, true)
+        remember(result)
+      },
+    }
+  }
+  return {
+    confirmation: failed
+      ? 'This link is invalid or expired. If you already confirmed your email, sign in below.'
+      : 'Sign in with your email and password to continue.',
+  }
+}
+export const { confirmation, exchange } = readCallback()

@@ -734,6 +734,43 @@ input:is([type='checkbox'], [type='radio']) {
   max-width: 480px;
   margin: auto;
 }
+.btn.google-signin {
+  background: #fff;
+  color: #1f1f1f;
+  border-color: #747775;
+  box-shadow: none;
+  font:
+    500 15px/1.45 Roboto,
+    Arial,
+    sans-serif;
+  padding: 8px 12px;
+  gap: 12px;
+}
+.btn.google-signin::before {
+  content: '';
+  flex: 0 0 20px;
+  height: 20px;
+  background: url('./google-signin.png') center / 40px 40px no-repeat;
+}
+.btn.google-signin:hover:not(:disabled) {
+  background: #fff;
+  border-color: #466696;
+  box-shadow: 0 2px 6px #1f293722;
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
 .chip,
 .number {
   background: #eef6ff;

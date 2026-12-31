@@ -22,9 +22,10 @@ export default defineConfig({
       env: { BASE_PATH: pagesPath, VITE_API_URL: '', VITE_CONTACT_EMAIL: '' },
     },
     {
-      command: 'npm run dev -- --host 127.0.0.1 --port 4199 --strictPort --bypass-lock',
-      url: 'http://127.0.0.1:4199/',
-      env: { VITE_API_URL: '/test-gateway', BASE_PATH: '/' },
+      command:
+        'npm run build -- --outDir .tmp/connected && npm run preview -- --outDir .tmp/connected --host 127.0.0.1 --port 4199 --strictPort --bypass-lock',
+      url: `http://127.0.0.1:4199${pagesPath}`,
+      env: { VITE_API_URL: '/test-gateway', BASE_PATH: pagesPath, VITE_CONTACT_EMAIL: '' },
     },
   ],
 })

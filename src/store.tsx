@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useRef, type ReactNode } from 'react'
-import { api, endpoint, remember, signedIn } from './api'
+import { useNavigate } from 'react-router-dom'
+import { api, endpoint, exchange, remember, signedIn } from './api'
 import { initial, type Progress, type Role, type Entry, type Result } from './core'
 import { subjects, lessons, exams } from './courses'
 import { papers } from './library'
@@ -31,9 +32,10 @@ function progressOf(a: Account) {
   return progress
 }
 function useData() {
+  const navigate = useNavigate()
   const [p, set] = useState<Progress>(guest),
     [account, setAccount] = useState<Account>(),
-    [loading, setLoading] = useState(signedIn),
+    [loading, setLoading] = useState(() => signedIn() || !!exchange),
     [sync, setSync] = useState<'saved' | 'saving' | 'failed'>('saved'),
     [error, warn] = useState(''),
     [toast, tell] = useState('')
@@ -134,7 +136,18 @@ function useData() {
   }
   useEffect(() => {
     reload().catch((e) => warn('Showing built-in resources. ' + e.message))
-    if (signedIn()) connect().catch((e) => warn(e.message))
+    if (exchange) {
+      exchange().then(
+        () =>
+          connect()
+            .then(() => navigate('/dashboard', { replace: true }))
+            .catch((e) => warn(e.message)),
+        () => {
+          setLoading(false)
+          warn(t('Google sign-in could not finish. Try again in this tab.'))
+        },
+      )
+    } else if (signedIn()) connect().catch((e) => warn(e.message))
   }, [])
   useEffect(() => {
     document.documentElement.lang = lang

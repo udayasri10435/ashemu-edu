@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Copy, Send, Sparkles, Trash2 } from 'lucide-react'
 import { Choice, Page, SubjectChoice } from './ui'
 import { useApp } from './store'
-import { api, confirmation, endpoint, login } from './api'
+import { api, confirmation, endpoint, login, startGoogle } from './api'
 import type { Message } from './core'
 import { units } from './ol/index'
 import { CardPractice } from './CardPractice'
@@ -18,9 +18,37 @@ export function Auth({ signup = false }: { signup?: boolean }) {
     const id = crypto.randomUUID().replaceAll('-', '').toUpperCase()
     return 'AS-' + id.slice(0, 4) + '-' + id.slice(4, 8) + '-' + id.slice(8, 12)
   })
-  const [message, note] = useState(signup ? '' : confirmation),
+  const [message, note] = useState(signup ? '' : confirmation || ''),
+    [google, setGoogle] = useState<boolean>(),
     [busy, wait] = useState(false)
   const title = t(signup ? 'Register' : 'Student Login')
+  useEffect(() => {
+    if (!endpoint || account) return
+    let active = true
+    function checkOptions() {
+      api<{ google: boolean }>('auth-options', {}, true)
+        .then((options) => active && setGoogle(options.google))
+        .catch(() => active && setGoogle(false))
+    }
+    checkOptions()
+    window.addEventListener('focus', checkOptions)
+    return () => {
+      active = false
+      window.removeEventListener('focus', checkOptions)
+    }
+  }, [account])
+
+  async function googleSignIn() {
+    note('')
+    wait(true)
+    try {
+      await startGoogle()
+    } catch {
+      note('Google sign-in could not finish. Try again in this tab.')
+    } finally {
+      wait(false)
+    }
+  }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const data = new FormData(e.currentTarget)
@@ -54,6 +82,21 @@ export function Auth({ signup = false }: { signup?: boolean }) {
           <>
             {endpoint ? (
               <>
+                <button
+                  type="button"
+                  className="btn google-signin"
+                  disabled={busy || !google}
+                  aria-describedby={google === false ? 'google-status' : undefined}
+                  onClick={googleSignIn}
+                >
+                  {t('Continue with Google')}
+                </button>
+                {google === false && (
+                  <p id="google-status" className="note text-center">
+                    {t('Google sign-in is currently unavailable.')}
+                  </p>
+                )}
+                <div className="auth-divider">{t('or')}</div>
                 {idSignup ? (
                   <>
                     <label>
@@ -105,7 +148,7 @@ export function Auth({ signup = false }: { signup?: boolean }) {
                 <button className="btn" disabled={busy}>
                   {busy ? 'Please wait…' : title}
                 </button>
-                {message && <p role="status">{message}</p>}
+                {message && <p role="status">{t(message)}</p>}
               </>
             ) : (
               <div className="notice">
@@ -152,6 +195,11 @@ export function About() {
           separately on Supabase.
         </p>
         <h3>Privacy and study data</h3>
+        <p>
+          If you continue with Google, Google shares your email address and basic profile with Supabase
+          to sign you in. A student ID without an email is a separate account. Use your original sign-in
+          method to keep accessing its progress.
+        </p>
         <p>
           Guest progress is stored on this device until you clear it. Accounts save progress, recent
           attempts, study plans and tutor history in the learning service. Authorised staff can review

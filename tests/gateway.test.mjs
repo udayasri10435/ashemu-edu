@@ -36,6 +36,9 @@ test('Gateway isolates roles and sends only validated requests to providers', as
   }
   const user = { id: uid, email_confirmed_at: new Date().toISOString(), aud: 'authenticated' }
   const account = { id: uid, role: 'student', disabled: false, progress: null, revision: 0 }
+  const google = { code: crypto.randomUUID(), verifier: 'a'.repeat(43) }
+  const refresh = crypto.randomUUID()
+  let enabled = false
   let quota = true,
     enrolled,
     entry,
@@ -47,6 +50,25 @@ test('Gateway isolates roles and sends only validated requests to providers', as
       url = new URL(req.url)
     const path = url.pathname,
       body = req.body ? await req.json() : {}
+    if (path === '/auth/v1/settings') {
+      assert.equal(req.headers.get('apikey'), env.SUPABASE_ANON_KEY)
+      return json({ external: { google: enabled, email: true } })
+    }
+    if (path === '/auth/v1/token' && url.searchParams.get('grant_type') === 'pkce') {
+      assert.equal(req.headers.get('apikey'), env.SUPABASE_ANON_KEY)
+      assert.equal(req.method, 'POST')
+      if (body.code_verifier !== google.verifier)
+        return Response.json({ error: 'sensitive error' }, { status: 400 })
+      assert.deepEqual(body, { auth_code: google.code, code_verifier: google.verifier })
+      return json({
+        access_token: token,
+        refresh_token: refresh,
+        expires_in: 3600,
+        provider_token: 'private',
+        provider_refresh_token: 'private',
+        user,
+      })
+    }
     if (path === '/auth/v1/signup') {
       assert.equal(url.searchParams.get('redirect_to'), env.SITE_URL)
       return json({ id: user.id, aud: 'authenticated' })
@@ -121,6 +143,20 @@ test('Gateway isolates roles and sends only validated requests to providers', as
   assert.equal((await call('catalog', {}, null))[0], 200)
   assert.equal((await call('account', {}, null))[0], 401)
   assert.equal((await call('account', {}, crypto.randomUUID()))[0], 401)
+  assert.deepEqual(await call('auth-options', {}, null), [200, { google: false }])
+  enabled = true
+  assert.deepEqual(await call('auth-options', {}, null), [200, { google: true }])
+  assert.equal((await call('google-login', google, null, 'https://bad.example'))[0], 403)
+  assert.equal((await call('google-login', { ...google, verifier: 'short' }, null))[0], 400)
+  assert.equal((await call('google-login', { ...google, role: 'admin' }, null))[0], 400)
+  assert.deepEqual(await call('google-login', { ...google, verifier: 'b'.repeat(43) }, null), [
+    401,
+    { error: 'Sign-in expired. Please try again.' },
+  ])
+  const [googleStatus, googleSession] = await call('google-login', google, null)
+  assert.equal(googleStatus, 200)
+  assert(googleSession.expires > Date.now() / 1000 + 3500)
+  assert.deepEqual(googleSession, { token, refresh, expires: googleSession.expires })
   assert.equal((await call('login', { email: 'bad', password: '' }, null))[0], 400)
   const signup = { studentId: 'AS-29F3-FC3D-4D90', password: crypto.randomUUID() }
   for (const bad of [

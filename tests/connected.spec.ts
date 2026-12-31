@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
+import { createHash } from 'node:crypto'
 import type { Entry, Progress, Role } from '../src/core'
-const url = 'http://127.0.0.1:4199/#/'
+const url = 'http://127.0.0.1:4199/ashemu-edu/#/'
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 async function fixture(page: Page, role: Role) {
   const id = crypto.randomUUID(),
@@ -16,7 +17,7 @@ async function fixture(page: Page, role: Role) {
   const entries: Entry[] = [],
     calls: string[] = [],
     errors: string[] = []
-  const network = { failSaves: false }
+  const network = { failSaves: false, google: false, challenge: '', code: crypto.randomUUID() }
   page.on('pageerror', (e) => errors.push(e.message))
   await page.route('**/test-gateway', async (route) => {
     const req = route.request(),
@@ -24,6 +25,14 @@ async function fixture(page: Page, role: Role) {
     calls.push(action)
     const reply = (json: unknown, status = 200) => route.fulfill({ json, status })
     if (action === 'catalog') return reply(entries)
+    if (action === 'auth-options') return reply({ google: network.google })
+    if (action === 'google-login') {
+      expect(req.headers()['authorization']).toBeUndefined()
+      expect(data.verifier).toMatch(/^[\w-]{43}$/)
+      expect(createHash('sha256').update(data.verifier).digest('base64url')).toBe(network.challenge)
+      if (data.code !== network.code) return reply({ error: 'Expired code' }, 401)
+      return reply({ token, refresh: crypto.randomUUID(), expires: Date.now() / 1000 + 3000 })
+    }
     if (action === 'register') {
       if (!data.studentId) return reply({ verify: true })
       expect(data.email).toBeUndefined()
@@ -65,6 +74,75 @@ async function fixture(page: Page, role: Role) {
   })
   return { account, calls, entries, errors, network }
 }
+test('Google login and registration return to synced student progress with a single-use code', async ({
+  page,
+}) => {
+  const { calls, network, errors, account } = await fixture(page, 'student')
+  network.google = true
+  const base = url.split('#')[0]
+  await page.route('**/auth/v1/authorize?**', async (route) => {
+    const params = new URL(route.request().url()).searchParams
+    expect(params.get('provider')).toBe('google')
+    expect(params.get('redirect_to')).toBe(base)
+    expect(params.get('code_challenge_method')).toBe('s256')
+    expect(params.has('code_verifier')).toBe(false)
+    network.challenge = params.get('code_challenge') || ''
+    expect(network.challenge).toMatch(/^[\w-]{43}$/)
+    await route.fulfill({ status: 302, headers: { Location: base + '?code=' + network.code } })
+  })
+  await page.goto(url + 'register')
+  await button(page, 'Continue with Google').click()
+  await expect(page).toHaveURL(url + 'dashboard')
+  await expect(page.getByText('Progress synced')).toBeVisible()
+  expect(await page.evaluate(() => sessionStorage.getItem('ashemu-google-pkce'))).toBeNull()
+  await page.goto(url + 'lesson/math-10')
+  await button(page, 'Mark complete').click()
+  await expect.poll(() => account.revision).toBe(1)
+  await page.locator('footer').getByText('Sign out').click()
+  await expect(page.getByRole('link', { name: 'Register', exact: true })).toBeVisible()
+  await page.goto(base + '?code=' + network.code)
+  await expect(page).toHaveURL(url + 'login')
+  await expect(page.getByText(/Google sign-in could not finish/)).toBeVisible()
+  expect(calls.filter((a) => a === 'google-login')).toHaveLength(1)
+  network.code = crypto.randomUUID()
+  await button(page, 'Continue with Google').click()
+  await expect(page).toHaveURL(url + 'dashboard')
+  await page.goto(url + 'lesson/math-10')
+  await expect(page.getByText('Completed', { exact: true })).toBeVisible()
+  expect(calls.filter((a) => a === 'google-login')).toHaveLength(2)
+  expect(calls).not.toContain('register')
+  expect(calls).not.toContain('login')
+  expect(errors).toEqual([])
+})
+
+test('Unavailable, cancelled and expired Google sign-ins keep password access available', async ({
+  page,
+}) => {
+  const { network, calls, errors } = await fixture(page, 'student')
+  await page.goto(url + 'login')
+  await expect(page.getByText(/Google sign-in is currently unavailable/)).toBeVisible()
+  await expect(button(page, 'Continue with Google')).toBeDisabled()
+  network.google = true
+  await page.reload()
+  let callback = '?error=access_denied&error_description=untrusted#error=access_denied'
+  await page.route('**/auth/v1/authorize?**', async (route) => {
+    network.challenge = new URL(route.request().url()).searchParams.get('code_challenge')!
+    await route.fulfill({ status: 302, headers: { Location: url.split('#')[0] + callback } })
+  })
+  await button(page, 'Continue with Google').click()
+  await expect(page.getByText('Google sign-in was cancelled.')).toBeVisible()
+  await expect(page).toHaveURL(url + 'login')
+  expect(calls).not.toContain('google-login')
+  callback = '?code=' + crypto.randomUUID()
+  await button(page, 'Continue with Google').click()
+  await expect(page.getByText(/Google sign-in could not finish/)).toBeVisible()
+  await expect(page).toHaveURL(url + 'login')
+  expect(calls).toContain('google-login')
+  expect(calls).not.toContain('account')
+  expect(await page.evaluate(() => sessionStorage.getItem('ashemu-session'))).toBeNull()
+  await login(page)
+  expect(errors).toEqual([])
+})
 async function login(page: Page, fail = false) {
   await page.goto(url + 'login')
   await page.getByLabel('Student ID or email', { exact: true }).fill('student@example.com')

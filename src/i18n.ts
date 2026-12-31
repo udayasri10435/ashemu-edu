@@ -203,6 +203,17 @@ const words: Record<string, [string, string]> = {
   'Help Centre': ['උපකාර', 'உதவி மையம்'],
   'Clear chat': ['සංවාදය මකන්න', 'உரையாடலை நீக்கு'],
   'Student Login': ['ශිෂ්‍ය පිවිසුම', 'மாணவர் உள்நுழைவு'],
+  'Continue with Google': ['Google සමඟ ඉදිරියට යන්න', 'Google மூலம் தொடரவும்'],
+  or: ['හෝ', 'அல்லது'],
+  'Google sign-in is currently unavailable.': [
+    'මේ මොහොතේ Google හරහා පිවිසිය නොහැක.',
+    'தற்போது Google மூலம் உள்நுழைய முடியவில்லை.',
+  ],
+  'Google sign-in was cancelled.': ['Google හරහා පිවිසීම අවලංගු කෙරිණි.', 'Google உள்நுழைவு ரத்து செய்யப்பட்டது.'],
+  'Google sign-in could not finish. Try again in this tab.': [
+    'Google හරහා පිවිසීම සම්පූර්ණ කළ නොහැකි විය. මෙම ටැබයෙන් නැවත උත්සාහ කරන්න.',
+    'Google உள்நுழைவை முடிக்க முடியவில்லை. இதே தாவலில் மீண்டும் முயலவும்.',
+  ],
   'Continue as guest': ['ආගන්තුකයෙකු ලෙස යන්න', 'விருந்தினராகத் தொடரவும்'],
   'No matches': ['ප්‍රතිඵල නොමැත', 'முடிவுகள் இல்லை'],
   'Reset filters': ['සියල්ල පෙන්වන්න', 'வடிகட்டிகளை நீக்கு'],

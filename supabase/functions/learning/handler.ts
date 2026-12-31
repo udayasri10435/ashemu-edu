@@ -116,6 +116,50 @@ export function makeHandler(env: Env) {
         }
       }
       if (action === 'catalog') return send(await catalog())
+      if (action === 'auth-options' || action === 'google-login') {
+        check(origin === site, 'Open sign-in on the study site.', 403)
+        const authUrl = new URL('/auth/v1/', env('SUPABASE_URL')!)
+        const headers = { apikey: publicKey, 'Content-Type': 'application/json' }
+        if (action === 'auth-options') {
+          // Read the hosted provider setting so enabling Google needs no Pages rebuild.
+          const settings = await fetch(new URL('settings', authUrl), {
+            headers,
+            redirect: 'error',
+            signal: AbortSignal.timeout(8000),
+          })
+          check(settings.ok, 'Could not check sign-in options.', 503)
+          return send({ google: (await settings.json()).external?.google === true })
+        }
+        await limit('auth:' + ip, 18, 300)
+        const { code, verifier } = z
+          .object({
+            code: z.string().regex(/^[A-Za-z0-9_-]{20,256}$/),
+            verifier: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+          })
+          .strict()
+          .parse(data)
+        const result = await fetch(new URL('token?grant_type=pkce', authUrl), {
+          method: 'POST',
+          headers,
+          redirect: 'error',
+          body: JSON.stringify({ auth_code: code, code_verifier: verifier }),
+          signal: AbortSignal.timeout(15000),
+        })
+        check(result.ok, 'Sign-in expired. Please try again.', 401)
+        // Keep Google's provider tokens and identity metadata out of the browser.
+        const session = z
+          .object({
+            access_token: z.string().min(1),
+            refresh_token: z.string().min(1),
+            expires_in: z.number().positive(),
+          })
+          .parse(await result.json())
+        return send({
+          token: session.access_token,
+          refresh: session.refresh_token,
+          expires: Math.floor(Date.now() / 1000) + session.expires_in,
+        })
+      }
       if (action === 'file') {
         const input = z.object({ id: key, download: z.boolean() }).parse(data)
         const item = checked(
