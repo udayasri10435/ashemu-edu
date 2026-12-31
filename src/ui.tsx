@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { findPhysics, physicsPath } from './physics/model'
 import {
   ArrowRight,
   Atom,
@@ -196,14 +197,21 @@ export function SubjectCard({
 }) {
   const { lessons, t } = useApp()
   const count = lessons.filter((l) => l.subject === s.id && (!grade || l.grade === +grade)).length
-  const notes = s.id === 'chem' ? findChemistry('', grade).length : booksFor(s.id, grade).length
+  const notes =
+    s.id === 'physics'
+      ? findPhysics('', grade).length
+      : s.id === 'chem'
+        ? findChemistry('', grade).length
+        : booksFor(s.id, grade).length
   return (
     <Link
       className="panel interactive course"
       to={
         s.id === 'chem' && query.trim() && matchesChemistry(query, grade)
           ? chemistryPath(undefined, query, grade)
-          : '/subject/' + s.id + (grade ? '?grade=' + grade : '')
+          : s.id === 'physics' && query.trim() && findPhysics(query, grade).length
+            ? physicsPath('', query, grade)
+            : '/subject/' + s.id + (grade ? '?grade=' + grade : '')
       }
     >
       <SubjectIcon id={s.id} />

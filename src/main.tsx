@@ -13,6 +13,7 @@ import { Chemistry } from './chemistry/Chemistry'
 import { ExamList, TakeExam, Review } from './Exam'
 import { Auth, About, Contact, Tutor } from './Services'
 import './style.css'
+const Physics = lazy(() => import('./physics/Physics'))
 const Admin = lazy(() => import('./Admin'))
 const Dashboard = lazy(() => import('./Dashboard'))
 const Planner = lazy(() => import('./Planner'))
@@ -32,6 +33,7 @@ const education = [
 const resources = [
   ['O/L Short Notes', '/notes'],
   ['A/L Chemistry', '/chemistry'],
+  ['A/L Physics', '/physics'],
   ['Study Resources', '/resources'],
   ['Dashboard', '/dashboard'],
   ['Study Planner', '/planner'],
@@ -61,8 +63,10 @@ function Header() {
   }
   useEffect(() => {
     close()
-    window.scrollTo(0, 0)
   }, [loc])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [loc.pathname])
   useEffect(() => {
     const out = (e: Event) => {
       if (!ref.current?.contains(e.target as Node)) close()
@@ -185,6 +189,7 @@ function Footer() {
                 {t(label)}
               </Link>
             ))}
+            <Link to="/about">{t('Privacy and study data')}</Link>
             {account && account.role !== 'student' && <Link to="/admin">Studio</Link>}
             {account && <button onClick={logout}>{t('Sign out')}</button>}
           </div>
@@ -247,6 +252,7 @@ function App() {
                     ))}
                     <Route path="/subject/:id" element={<Subject />} />
                     <Route path="/notes" element={<NotesLibrary />} />
+                    <Route path="/physics/:id?" element={<Physics />} />
                     <Route path="/chemistry/:unit?" element={<Chemistry />} />
                     <Route path="/notes/:id" element={<NoteReader />} />
                     <Route path="/lesson/:id" element={<Lesson />} />

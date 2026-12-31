@@ -1,0 +1,61 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { physics, findPhysics, physicsPath } from '../src/physics/model.ts'
+
+test('All eleven Physics books have continuous, bilingual topic ranges', () => {
+  const pages = {
+    measurement: 12,
+    'mechanics-2': 140,
+    'mechanics-3': 108,
+    waves: 187,
+    heat: 64,
+    'magnetic-gravitational-fields': 110,
+    'electric-fields': 51,
+    electricity: 117,
+    electronics: 89,
+    'properties-of-matter': 41,
+    'matter-radiation': 55,
+  }
+  assert.deepEqual(
+    physics.map((b) => b.id),
+    Object.keys(pages),
+  )
+  assert.equal(
+    physics.reduce((n, b) => n + b.pages, 0),
+    974,
+  )
+  for (const book of physics) {
+    assert.equal(book.pages, pages[book.id])
+    let last = 0
+    for (const s of book.sections) {
+      assert.equal(s.start, last + 1)
+      assert.ok(Number.isInteger(s.end) && s.end >= s.start)
+      for (const [en, si] of [s.title, s.text]) {
+        assert.match(en, /[a-z]/i)
+        assert.match(si, /[\u0d80-\u0dff]/)
+      }
+      assert.ok(s.examples.trim())
+      last = s.end
+    }
+    for (let n = 1; n <= book.pages; n++) {
+      const hits = findPhysics('#' + n, '', book.id)
+      assert.equal(hits.length, 1)
+      assert.equal(hits[0].sections.length, 1)
+    }
+  }
+})
+
+test('Physics search preserves grade, page, scripts, formulas and deep links', () => {
+  assert.equal(findPhysics('', '12').length, 5)
+  assert.equal(findPhysics('', '13').length, 6)
+  assert.equal(findPhysics('#188').length, 0)
+  assert.equal(findPhysics('#0').length, 0)
+  assert.equal(findPhysics('54 km', '12', 'measurement')[0].sections[0].end, 8)
+  assert.ok(findPhysics('ඝනත්වය', '', 'measurement')[0].sections.some((s) => s.end === 9))
+  assert.equal(findPhysics("Bernoulli's")[0].book.id, 'mechanics-3')
+  assert.equal(findPhysics('E=mc^2', '13')[0].book.id, 'matter-radiation')
+  assert.equal(
+    physicsPath('measurement', '#12', '12', 'si'),
+    '/physics/measurement?q=%2312&grade=12&lang=si',
+  )
+})

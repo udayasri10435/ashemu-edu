@@ -4,84 +4,10 @@ import { ArrowLeft, ArrowRight, ChevronRight, FlaskConical, BookOpen } from 'luc
 import { useApp } from '../store'
 import { Page, Empty, Choice, Query } from '../ui'
 import { chemistry } from './content'
-import { chemistryPath, findChemistry, findBooks, normalize, type ChemistryUnit } from './model'
+import { chemistryPath, findChemistry, findBooks, type ChemistryUnit } from './model'
 
-const languages = ['en', 'si']
+import { languages, Language, Highlight, Columns } from '../StudyText'
 const grades = ['12', '13']
-
-function Language({ mode, select }: { mode: string; select: (s: string) => void }) {
-  return (
-    <div className="flex flex-wrap gap-1" role="group" aria-label="Reading language">
-      {['both', ...languages].map((v, i) => (
-        <button
-          key={v}
-          type="button"
-          className="chip"
-          aria-pressed={mode === v}
-          onClick={() => select(v)}
-        >
-          {['Both', 'English', 'සිංහල'][i]}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-// Preserve the displayed subscripts and joiners when the search uses plain keyboard text.
-function Highlight({ text, query }: { text: string; query: string }) {
-  const term = normalize(query)
-  if (!term || !normalize(text).includes(term)) return text
-  const offsets: number[] = []
-  let folded = ''
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i]
-    const value = /\s/.test(ch) ? (folded.endsWith(' ') ? '' : ' ') : normalize(ch)
-    for (let j = 0; j < value.length; j++) offsets.push(i)
-    folded += value
-  }
-  offsets.push(text.length)
-  const parts = []
-  let cursor = 0
-  for (let pos = folded.indexOf(term); pos !== -1; pos = folded.indexOf(term, cursor)) {
-    parts.push(text.slice(offsets[cursor], offsets[pos]))
-    cursor = pos + term.length
-    parts.push(<mark key={pos}>{text.slice(offsets[pos], offsets[cursor])}</mark>)
-  }
-  return (
-    <>
-      {parts}
-      {text.slice(offsets[cursor])}
-    </>
-  )
-}
-
-function Columns({
-  mode,
-  title,
-  body,
-  query = '',
-}: {
-  mode: string
-  title?: string[]
-  body: string[]
-  query?: string
-}) {
-  return (
-    <div className={'unit-text ' + mode}>
-      {languages.map(
-        (lang, i) =>
-          (mode === 'both' || mode === lang) && (
-            <div key={lang} lang={lang}>
-              {title && <h3>{title[i]}</h3>}
-              <p>
-                <Highlight text={body[i]} query={query} />
-              </p>
-            </div>
-          ),
-      )}
-    </div>
-  )
-}
 
 export function Chemistry() {
   const { unit } = useParams()

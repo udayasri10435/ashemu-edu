@@ -410,7 +410,7 @@ course(
   'physics',
   'Physics',
   'Science',
-  'Use models, measurements and equations to describe motion and electricity.',
+  'භෞතික විද්‍යාව · Search bilingual revision notes, equations and examples across 11 Physics books.',
   [
     'Forces and acceleration',
     'For constant mass the net force is mass times acceleration. Add forces as vectors before using F = ma.',

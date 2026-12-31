@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { physicsPath, findPhysics } from './physics/model'
 import { chemistryPath, findChemistry, matchesChemistry, findBooks } from './chemistry/model'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowRight, BookOpen, CheckCircle2, Download, ExternalLink, FileText, Eye } from 'lucide-react'
@@ -25,9 +26,11 @@ export function Catalogue({ mode }: { mode: string }) {
       (!stream || s.stream === stream) &&
       (!grade ||
         (s.id === 'chem' && findBooks('', grade).length > 0) ||
+        (s.id === 'physics' && findPhysics('', grade).length > 0) ||
         bySubject(lessons, s.id).some((l) => l.grade === +grade) ||
         booksFor(s.id, grade).length > 0) &&
       ((s.id === 'chem' && matchesChemistry(query, grade)) ||
+        (s.id === 'physics' && findPhysics(query, grade).length > 0) ||
         [
           s.name,
           subjectSi[s.id],
@@ -77,9 +80,17 @@ export function Catalogue({ mode }: { mode: string }) {
         level !== 'A/L' && (!grade || +grade < 12) ? (
           <NotesLink grade={grade} />
         ) : (
-          <Link className="link" to={chemistryPath(undefined, '', grade)}>
-            {t('A/L Chemistry')} <ArrowRight size={16} />
-          </Link>
+          <div className="flex flex-wrap gap-4">
+            <Link
+              className="link"
+              to={physicsPath('', findPhysics(query, grade).length ? query : '', grade)}
+            >
+              {t('A/L Physics')} <ArrowRight size={16} />
+            </Link>
+            <Link className="link" to={chemistryPath(undefined, '', grade)}>
+              {t('A/L Chemistry')} <ArrowRight size={16} />
+            </Link>
+          </div>
         )
       }
       lead={t(
@@ -180,6 +191,16 @@ export function Subject() {
         </div>
       }
     >
+      {id === 'physics' && (
+        <div className="mb-6">
+          <RowLink
+            to={physicsPath('', '', grade)}
+            icon={<BookOpen />}
+            title={t('A/L Physics') + ' · ' + t('Short notes')}
+            sub={findPhysics('', grade).length + ' study books · English & සිංහල'}
+          />
+        </div>
+      )}
       {id === 'chem' && (
         <div className="mb-6">
           <RowLink
@@ -370,14 +391,14 @@ export function Library({ all = false }: { all?: boolean }) {
     )
     .sort((a, b) => b.year.localeCompare(a.year))
   const courseName = (id: string) => readingSubjects.find((x) => x.id === id)?.name || subject(id).name
-  const chemistryResult =
+  const showALNotes =
     all &&
     (!level || level === 'A/L') &&
-    (!sub || sub === 'chem') &&
     !year &&
     language !== 'Tamil' &&
-    (!type || type === 'Study notes' || type === 'Short notes') &&
-    matchesChemistry(query)
+    (!type || type === 'Study notes' || type === 'Short notes')
+  const chemistryResult = showALNotes && (!sub || sub === 'chem') && matchesChemistry(query)
+  const physicsResult = showALNotes && (!sub || sub === 'physics') && findPhysics(query).length > 0
   const includeNotes =
     all &&
     (!level || level === 'O/L') &&
@@ -482,12 +503,29 @@ export function Library({ all = false }: { all?: boolean }) {
         />
       </div>
       <div className="between mb-5">
-        <small>{list.length + notes.length + Number(chemistryResult)} resources</small>
+        <small>
+          {list.length + notes.length + Number(chemistryResult) + Number(physicsResult)} resources
+        </small>
         <button className="link" onClick={reset}>
           {t('Reset filters')}
         </button>
       </div>
       <SearchStatus state={index} />
+      {physicsResult && (
+        <div className="mb-6">
+          <RowLink
+            to={physicsPath(
+              '',
+              query,
+              '',
+              language === 'English' ? 'en' : language === 'Sinhala' ? 'si' : 'both',
+            )}
+            icon={<BookOpen />}
+            title={t('A/L Physics') + ' · ' + t('Short notes')}
+            sub="Grades 12–13 · English & සිංහල"
+          />
+        </div>
+      )}
       {chemistryResult && (
         <div className="mb-6">
           <RowLink
@@ -552,7 +590,7 @@ export function Library({ all = false }: { all?: boolean }) {
           {t('Show more')}
         </button>
       )}
-      {!list.length && !notes.length && !chemistryResult && <Empty reset={reset} />}
+      {!list.length && !notes.length && !chemistryResult && !physicsResult && <Empty reset={reset} />}
       <p className="note mt-6">
         Ministry PDFs open at the source. Use your browser’s download control to save a copy. For other
         years or unavailable previews, visit{' '}

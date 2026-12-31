@@ -1,3 +1,5 @@
+import { normalize } from '../studySearch.ts'
+export { normalize } from '../studySearch.ts'
 import { books } from './books.ts'
 import { chemistry } from './content.ts'
 
@@ -17,17 +19,6 @@ export type ChemistryUnit = {
   topics: ChemistryTopic[]
   question: Pair
   answer: Pair
-}
-
-// Match keyboard input such as H2SO4 against H₂SO₄, and Sinhala with or without joiners.
-export function normalize(text: string) {
-  return text
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[\u200b-\u200d]/g, '')
-    .replace(/[−–]/g, '-')
-    .replace(/\s+/g, ' ')
-    .trim()
 }
 
 export function findChemistry(query = '', grade = '') {
