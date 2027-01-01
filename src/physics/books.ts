@@ -2100,25 +2100,25 @@ export const books: PhysicsBook[] = [
         '6 − 3 = I + 3I₁ • 6 + 2 = I + 5(I − I₁) • 15 + 24 = 23I ⇒ I = 39/23 A • I₁ = 10/23 A • I − I₁ = 29/23 A • P = 4(29/23)² ≈ 6.36 W',
       ],
       [
-        95,
-        ['Measuring terminal voltage', 'අග්‍ර විභව අන්තරය මැනීම'],
+        97,
+        ['Meter resistance and loading', 'මීටර ප්‍රතිරෝධය හා එහි බලපෑම'],
         [
-          'Connect a high-resistance voltmeter in parallel and a low-resistance ammeter in series. Vary the load. A graph of terminal voltage against current has intercept emf and slope equal to minus internal resistance.',
-          'ඉහළ ප්‍රතිරෝධයේ වෝල්ට්මීටරය සමාන්තරවත් අඩු ප්‍රතිරෝධයේ ඇමීටරය ශ්‍රේණිගතවත් යොදන්න. භාරය වෙනස් කරන්න. අග්‍ර වෝල්ටීයතා ධාරා ප්‍රස්තාරයේ අන්තඃඛණ්ඩය විද්‍යුත්ගාමක බලයයි. අනුක්‍රමණය අභ්‍යන්තර ප්‍රතිරෝධයේ ඍණ අගයයි.',
+          'Connect a low-resistance ammeter in series and a high-resistance voltmeter in parallel. To estimate the change caused by each meter, calculate the current or voltage before and after connection.',
+          'අඩු ප්‍රතිරෝධී ඇමීටරය ශ්‍රේණිගතවද ඉහළ ප්‍රතිරෝධී වෝල්ට්මීටරය සමාන්තරවද සවි කරන්න. මීටරයක බලපෑම සොයන්නට එය සවි කිරීමට පෙර හා පසු ධාරාව හෝ විභව අන්තරය ගණනය කරන්න.',
         ],
-        'r = (V₁ − V₂)/(I₂ − I₁) • ε = V₁ + I₁r',
+        'I′ = ε/(R + r + Rₐ) • R′ = RRᵥ/(R + Rᵥ) • V′ = εR′/(R′ + r)',
       ],
       [
-        100,
-        ['Meter loading and switch positions', 'මීටරයේ බලපෑම හා ස්විච පිහිටුම්'],
+        101,
+        ['Meter readings in cell circuits', 'කෝෂ සහිත පරිපථවල මීටර පාඨාංක'],
         [
-          'Redraw each switch position separately. A real voltmeter draws current, so include its resistance in parallel. An ammeter adds its own small resistance to the measured branch.',
-          'ස්විචයේ එක් එක් පිහිටුම වෙන වෙනම අඳින්න. සැබෑ වෝල්ට්මීටරය ධාරාවක් ගන්නා නිසා එහි ප්‍රතිරෝධය සමාන්තරව ඇතුළත් කරන්න. ඇමීටරයේ කුඩා ප්‍රතිරෝධය ශාඛාවට එක් වේ.',
+          'Find the closed path through the ideal ammeter. Use the loop current to find the potential of each voltmeter terminal. A charging cell has terminal voltage above its emf. A discharging cell has terminal voltage below its emf.',
+          'පරිපූර්ණ ඇමීටරය හරහා සංවෘත මාර්ගය සොයන්න. පුඩු ධාරාවෙන් වෝල්ට්මීටරයේ අග්‍ර දෙකේ විභව සොයන්න. ආරෝපණයේදී කෝෂයක අග්‍ර විභව අන්තරය විද්‍යුත්ගාමක බලයට වඩා වැඩිය. විසර්ජනයේදී එය අඩුය.',
         ],
-        'R′ = RRᵥ/(R + Rᵥ) • V = εR′/(R′ + r)',
+        'V = ε + Ir • V = ε − Ir • P = εI − I²r',
       ],
       [
-        104,
+        103,
         ['Maximum power transfer', 'උපරිම ක්ෂමතා සම්ප්‍රේෂණය'],
         [
           'For a fixed source the load receives maximum power when load resistance equals internal resistance. Then equal power is dissipated internally and externally and efficiency is half.',
@@ -2127,7 +2127,7 @@ export const books: PhysicsBook[] = [
         'P = ε²R/(R + r)² • R = r ⇒ Pₘₐₓ = ε²/(4r) • η = R/(R + r)',
       ],
       [
-        108,
+        107,
         ['Testing a bridge for balance', 'සේතුවේ තුලනය පරීක්ෂා කිරීම'],
         [
           'Temporarily leave out the cross branch. Calculate both midpoint voltages. Restore the branch without changing the currents only if the two potentials agree. Otherwise apply the junction and loop laws.',

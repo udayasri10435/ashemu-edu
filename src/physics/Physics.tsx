@@ -18,6 +18,11 @@ export default function Physics() {
   const matches = findPhysics(query, id ? '' : grade, id)
   const sections = matches[0]?.sections || []
   const count = matches.reduce((n, m) => n + m.sections.length, 0)
+  const pageCount = matches.reduce(
+    (total, match) => match.sections.reduce((sum, s) => sum + s.details.length, total),
+    0,
+  )
+  const selectedPage = /^#\d+$/.test(query.trim()) ? sections[0]?.details[0]?.page : undefined
   const index = physicsPath('', query, grade, mode)
   const range = (s: (typeof sections)[number]) =>
     (si ? 'පිටු ' : 'pp. ') + (s.start === s.end ? s.start : s.start + '–' + s.end)
@@ -44,8 +49,8 @@ export default function Physics() {
       }
       lead={
         si
-          ? 'අත්අකුරු සටහන් ඇසුරින් සකස් කළ පුනරීක්ෂණ සාරාංශ සහ උදාහරණ. මුල් පිටු අංකයෙන් සෙවීමට #12 ලෙස ලියන්න.'
-          : 'Revision summaries and examples adapted from handwritten notes. Search either language, a formula or a source page such as #12.'
+          ? 'අත්අකුරු පොත්වල එක් එක් පිටුවට කෙටි සටහන් හා උදාහරණ. සිංහලෙන්, ඉංග්‍රීසියෙන් හෝ සූත්‍රයකින් සොයන්න. මුල් පිටු අංකයට යාමට #12 ලෙස ලියන්න.'
+          : 'Short notes and examples for each handwritten page. Search in English or Sinhala, enter a formula, or type a page number such as #12.'
       }
     >
       <div className="filters">
@@ -70,6 +75,8 @@ export default function Physics() {
         <small aria-live="polite">
           {id ? '' : (si ? 'පොත් ' + matches.length : matches.length + ' books') + ' · '}
           {si ? 'මාතෘකා ' + count : count + (count === 1 ? ' topic' : ' topics')}
+          {' · '}
+          {si ? 'පිටු ' + pageCount : pageCount + (pageCount === 1 ? ' page' : ' pages')}
         </small>
         {active && (
           <small>
@@ -117,6 +124,23 @@ export default function Physics() {
         </div>
       ) : (
         <article className="chem-read stack">
+          {selectedPage !== undefined && (
+            <nav className="between" aria-label={si ? 'පිටු' : 'Pages'}>
+              {selectedPage > 1 && (
+                <Link className="link" to={physicsPath(id, '#' + (selectedPage - 1), grade, mode)}>
+                  <ArrowLeft size={16} /> {si ? 'පිටුව' : 'Page'} {selectedPage - 1}
+                </Link>
+              )}
+              {selectedPage < active.pages && (
+                <Link
+                  className="link ml-auto"
+                  to={physicsPath(id, '#' + (selectedPage + 1), grade, mode)}
+                >
+                  {si ? 'පිටුව' : 'Page'} {selectedPage + 1} <ArrowRight size={16} />
+                </Link>
+              )}
+            </nav>
+          )}
           <select
             aria-label={si ? 'මාතෘකාව තෝරන්න' : 'Jump to topic'}
             value=""

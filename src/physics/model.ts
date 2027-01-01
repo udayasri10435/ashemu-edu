@@ -53,11 +53,11 @@ export function findPhysics(query = '', grade = '', id = '') {
               ? [{ ...s, details: s.details.filter((d) => d.page === target) }]
               : []
           }
-          if (s.search.includes(term) || (formula && s.formula.includes(formula))) return [s]
           const details = s.details.filter(
             (d) => d.search.includes(term) || (formula && d.formula.includes(formula)),
           )
-          return details.length ? [{ ...s, details }] : []
+          if (details.length) return [{ ...s, details }]
+          return s.search.includes(term) || (formula && s.formula.includes(formula)) ? [s] : []
         })
     return sections.length ? [{ book, sections }] : []
   })

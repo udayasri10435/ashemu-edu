@@ -1,4 +1,25 @@
 import { test, expect } from '@playwright/test'
+
+test('Physics page navigation keeps the language and stops at the book boundary', async ({ page }) => {
+  await page.goto('./#/physics')
+  await expect(page.getByText(/974 pages/)).toBeVisible()
+  await page.getByRole('searchbox').fill('ආනත සමාන්තර කදම්බයක්')
+  await page.locator('.book-link[href*="/waves?"]').click()
+  const details = page.locator('article [data-page]')
+  await expect(details).toHaveCount(1)
+  await expect(details.locator('mark')).toHaveText('ආනත සමාන්තර කදම්බයක්')
+  await details.getByRole('link', { name: 'Page 187' }).click()
+  await expect(page.getByRole('link', { name: 'Page 188' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'සිංහල', exact: true }).click()
+  await page.getByRole('link', { name: 'පිටුව 186' }).click()
+  await page.reload()
+  await expect(details).toHaveAttribute('data-page', '186')
+  await expect(details.locator('[lang=en]')).toHaveCount(0)
+  await expect(details).toContainText('ප්‍රකාශ කේන්ද්‍රය')
+  await page.getByRole('link', { name: 'පිටුව 187' }).click()
+  await expect(details).toHaveAttribute('data-page', '187')
+})
+
 test('Physics links, bilingual reading, filtered page links and mobile search', async ({ page }) => {
   await page.goto('./#/subject/physics')
   await page.locator('.row[href^="#/physics"]').click()

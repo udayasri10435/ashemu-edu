@@ -1,13 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { physics, findPhysics, physicsPath } from '../src/physics/model.ts'
+import { pageNotes } from '../src/physics/pages.ts'
 
 test('Individual page explanations can be found by number, formula and either language', () => {
-  for (const [id, count] of [
-    ['measurement', 12],
-    ['electric-fields', 51],
-    ['properties-of-matter', 41],
-  ]) {
+  for (const { id, pages: count } of physics) {
+    assert.equal(pageNotes[id].length, count, id)
+    for (const language of [0, 1]) {
+      assert.equal(new Set(pageNotes[id].map((d) => d[language])).size, count, id)
+    }
     for (let n = 1; n <= count; n++) {
       const details = findPhysics('#' + n, '', id)[0].sections[0].details
       assert.equal(details.length, 1)
@@ -29,6 +30,26 @@ test('Individual page explanations can be found by number, formula and either la
   assert.equal(lookup('Poiseuille').details[0].page, 14)
   assert.equal(lookup('38.75 mm').details[0].page, 37)
   assert.equal(lookup('520 Pa').details[0].page, 39)
+})
+
+test('New Physics notes match page-specific text and equations', () => {
+  for (const [book, page, query] of [
+    ['mechanics-2', 140, 'cubic speed dependence'],
+    ['mechanics-3', 108, 'ගෝලයේ එම වෙනස'],
+    ['waves', 187, 'oblique parallel bundle'],
+    ['waves', 187, 'ආනත සමාන්තර කදම්බයක්'],
+    ['electricity', 90, '23I=39'],
+    ['heat', 32, 'hot bath'],
+    ['magnetic-gravitational-fields', 110, 'three negative interaction energies'],
+    ['electronics', 89, 'reference circuits'],
+    ['matter-radiation', 55, 'shorter wavelength beam'],
+  ]) {
+    const result = findPhysics(query, '', book)
+    assert.ok(
+      result.some((m) => m.sections.some((s) => s.details.some((d) => d.page === page))),
+      query,
+    )
+  }
 })
 
 test('All eleven Physics books have continuous, bilingual topic ranges', () => {
